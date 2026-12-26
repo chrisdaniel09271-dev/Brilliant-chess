@@ -1,0 +1,2351 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1b1e27"><title>Brilliant Chess</title>
+<meta name="claude:search" content="A free-play chess board that rates each move and flags brilliant sacrifices. Play both sides or against a simple computer opponent, with undo and new game. Green tournament-style board.">
+<style>
+:root{color-scheme:light;--bg:#eef1ec;--ink:#17251e;--card:#fff;--line:#b9c4ba;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14201a;--ink:#e7eee8;--card:#1e2e26;--line:#3d5246}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#14201a;--ink:#e7eee8;--card:#1e2e26;--line:#3d5246}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Literata,Georgia,serif}
+main{max-width:480px;margin:auto;padding:14px}
+h1{font-size:1.5rem;margin:0 0 8px}
+#b{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;box-sizing:border-box;container-type:inline-size;border:4px solid #285c45;border-radius:4px}
+#b button{all:unset;position:relative;display:flex;align-items:center;justify-content:center;font-size:10cqw;line-height:1;background:#e9e6d4;cursor:pointer;min-width:0;min-height:0;transition:background-color .2s}
+#b span{display:inline-block;pointer-events:none;transition:transform .15s}
+#b button.sel span{transform:translateY(-8%) scale(1.15)}
+#v.br{animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.06);box-shadow:0 0 0 10px #10b3b355}}
+#b i.q{position:absolute;top:0;right:0;min-width:4.6cqw;height:4.6cqw;border-radius:3cqw;color:#fff;font:700 3cqw/4.6cqw Literata,Georgia,serif;text-align:center;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#v.br{animation:none}#b span,#b button{transition:none}}
+#b button.d{background:#4f8a69}
+#b button.last{box-shadow:inset 0 0 0 9cqw #f2d34a66}
+#b button.sel{background:#f2d34a}
+#b button:focus-visible{outline:3px solid #d9480f;outline-offset:-3px}
+.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 1px #000}.k{color:#111}
+#v{margin:12px 0;padding:12px;border:2px solid var(--line);background:var(--card);border-radius:8px;min-height:3em}
+#v.br{border-color:#10b3b3;background:#0b7f80;color:#fff;font-size:1.15rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+ol{padding-left:2em;columns:2}
+:root,:root[data-theme],:root:not([data-theme=light]){color-scheme:dark;--bg:#1b1e27;--ink:#eceef5;--card:#282d3a;--line:#3b4254}
+body{font-family:system-ui,sans-serif;min-height:100vh}
+h1{font:700 1.2rem system-ui,sans-serif;text-align:center}
+.pl{display:flex;align-items:center;gap:8px;padding:8px 2px;font-weight:600}
+.pl::before{content:'♟\fe0e';width:32px;height:32px;border-radius:8px;background:var(--card);display:grid;place-items:center}
+#b{border:0;border-radius:6px;overflow:visible;box-shadow:0 8px 24px #0006}
+#b button{background:var(--sq1,#e8e6ef)}
+#b button.d{background:var(--sq2,#6d719c)}
+#b button.sel{background:#f0c75e}
+#b button[data-r]::before,#b button[data-f]::after{position:absolute;font:700 2.6cqw system-ui,sans-serif;color:#3d405e}
+#b button[data-r]::before{content:attr(data-r);top:3%;left:5%}
+#b button[data-f]::after{content:attr(data-f);bottom:2%;right:6%}
+#b button.d::before,#b button.d::after{color:#fff}
+#b button.to{background-image:radial-gradient(circle,#0005 17%,transparent 19%)}
+.row button{flex:1;padding:12px;border:0;font-weight:700;box-shadow:0 3px 0 #0005}
+#n{background:#5b5fd0;color:#fff}
+.row label{width:100%}
+#b span{width:92%;height:92%}
+#b span svg{display:block;width:100%;height:100%;stroke-width:1.8;stroke-linejoin:round}
+#b .w svg{fill:#fbfaf5;stroke:#33323d}
+#b .k svg{fill:#3b3a46;stroke:#121218}
+#b em.tag{position:absolute;bottom:80%;left:60%;z-index:5;white-space:nowrap;padding:1cqw 2.5cqw;border-radius:5cqw;background:#0b8f90;color:#fff;border:2px solid #fff;font:800 italic 3.6cqw system-ui,sans-serif;pointer-events:none}
+#b em.tag.left{left:auto;right:60%}
+#b button.star{box-shadow:inset 0 0 0 1.2cqw #12c4d6,inset 0 0 4cqw #12c4d6}
+#b{background:#000}
+#b span{will-change:transform}
+#b button.cap{background-image:radial-gradient(circle closest-side,transparent 78%,#11182770 80%,#11182770 96%,transparent 98%)}
+#b button.win{background:#4caf50}
+#b button.loss{background:#e04848}
+#b i.crown{position:absolute;top:0;left:25%;width:50%;z-index:4;pointer-events:none}
+#b i.crown svg{display:block;width:100%;fill:#ffd23f;stroke:#7a5200;stroke-width:1.2}
+#b i.crown.fallen{top:auto;bottom:0;left:auto;right:0;transform:rotate(135deg)}
+#b i.crown.fallen svg{fill:#b9b9c2;stroke:#44444f}
+#b button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;transition:background-color .18s,box-shadow .18s}
+.row button{transition:transform .1s,box-shadow .1s;cursor:pointer}
+.row button:active{transform:translateY(3px);box-shadow:none}
+.pl{opacity:.5;transition:opacity .25s}
+body[data-turn=b] .pl:first-of-type,body[data-turn=w] #b+.pl{opacity:1}
+#v{transition:border-color .2s,background-color .2s;min-height:3.2em}
+#h{columns:auto;display:flex;gap:6px;overflow-x:auto;padding:6px 0;list-style-position:inside}
+#h li{white-space:nowrap;background:var(--card);border-radius:6px;padding:3px 8px}
+#end{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:20;width:min(70vw,280px);padding:20px;border-radius:16px;background:var(--card);box-shadow:0 20px 60px #000a;display:grid;gap:8px;text-align:center}
+#end[hidden]{display:none}
+#end b{font-size:1.6rem}
+#end button{font:700 1rem system-ui,sans-serif;padding:11px;border:0;border-radius:8px;background:var(--line);color:var(--ink)}
+#end #again{background:#3f9d55;color:#fff}
+#b em.tag.gold,#v.br.gold{background:linear-gradient(135deg,#111,#3a2c05);color:#ffd760;border-color:#e6b422}
+#set{margin-top:16px;padding:14px;border-radius:12px;background:var(--card)}
+#set h2{margin:0;font-size:1.2rem}#set h3{margin:14px 0 6px;font-size:.95rem}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{font:600 .95rem system-ui,sans-serif;padding:10px 14px;border-radius:8px;border:2px solid var(--line);background:none;color:var(--ink);display:flex;align-items:center;gap:6px}
+.opts button[aria-pressed=true]{border-color:#ffd23f;background:var(--line)}
+.opts s{width:28px;height:16px;border-radius:3px}
+#set .row button{background:var(--line);color:var(--ink)}
+#b svg text{font-family:serif}#b svg text.lt{font:800 19px system-ui,sans-serif;stroke:none}
+#b .w svg text.lt{fill:#222}#b .k svg text.lt{fill:#fff}
+#b.royal .w svg{fill:#ffd76a;stroke:#6b4a00}#b.royal .k svg{fill:#4b2a6b;stroke:#170a24}
+#b i.q{padding:0 .6cqw}
+#menu{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px;max-width:420px;margin:auto;overflow:auto}
+#menu[hidden],#nav[hidden],#ed[hidden],#hint[hidden]{display:none}
+#menu h2{text-align:center;font-size:1.8rem;margin:0 0 8px}
+#menu button{font:700 1.1rem system-ui,sans-serif;padding:16px;border:0;border-radius:12px;background:var(--card);color:var(--ink);box-shadow:0 4px 0 #0006}
+#menu input{width:100%}
+label:has(#c){display:none}
+#pal{margin-top:10px}#pal button{width:46px;height:46px;padding:4px;justify-content:center;font-size:.7rem}
+#pal svg{width:100%;height:100%;stroke-width:1.8}#pal .w svg{fill:#fbfaf5;stroke:#33323d}#pal .b svg{fill:#3b3a46;stroke:#ccc}
+#pr{display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:700}
+#pr[hidden]{display:none}
+#pr button{width:56px;height:56px;padding:4px;border:2px solid #ffd23f;border-radius:10px;background:var(--card)}
+#pr svg{width:100%;height:100%;stroke-width:1.8}#pr .w svg{fill:#fbfaf5;stroke:#33323d}#pr .b svg{fill:#3b3a46;stroke:#ccc}
+</style></head><body><main>
+<h1>Brilliant Chess</h1>
+<div class="pl">Black</div>
+<div id="b"></div>
+<div class="pl">White</div>
+<div id="pr" hidden></div>
+<div id="v" role="status"></div>
+<div class="row" id="nav" hidden><button id="bk">◀ Back</button><button id="fw">Next ▶</button><button id="x">Exit review</button></div>
+<div id="ed" hidden><div class="opts" id="pal"></div><p><label><input type="checkbox" id="blk"> Black moves first</label> <label><input type="checkbox" id="vs"> Black is the bot</label></p><div class="row"><button id="go">Start game</button><button id="std">Fill normal setup</button></div></div>
+<div id="end" hidden><b id="who"></b><span>by checkmate</span><button id="again">New game</button><button id="er">Review game</button><button id="close">View board</button></div>
+<div class="row"><button id="mm">Menu</button><button id="u">Undo</button><button id="rv">Review</button><button id="hint" hidden>Hint</button><button id="n">New game</button><label><input type="checkbox" id="c"> Computer plays black</label></div>
+<ol id="h"></ol>
+<section id="set"><h2>Settings</h2>
+<h3>Brilliant animations</h3><div class="opts" id="oa"></div>
+<h3>Board colors</h3><div class="opts" id="ob"></div>
+<h3>Piece design</h3><div class="opts" id="op"></div>
+<h3>Sound and previews</h3><div class="row"><button id="s">Sound on</button><button id="pv">Preview !!</button><button id="pg">Preview gold</button></div>
+</section>
+</main>
+<div id="menu"><h2>Brilliant Chess</h2>
+<button data-m="bot">Play the bot</button>
+<label>Bot strength: <b id="el">800</b> Elo (approx.)<input type="range" id="elo" min="200" max="1600" step="100" value="800"></label>
+<button data-m="coach">Play with a coach</button>
+<button data-m="free">Normal freeplay</button>
+<button data-m="custom">Custom freeplay</button></div>
+<script id="lib">/*
+ * Copyright (c) 2020, Jeff Hlywa (jhlywa@gmail.com)
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice,
+ *    this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+ * LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ * POSSIBILITY OF SUCH DAMAGE.
+ *
+ *----------------------------------------------------------------------------*/
+
+/* minified license below  */
+
+/* @license
+ * Copyright (c) 2018, Jeff Hlywa (jhlywa@gmail.com)
+ * Released under the BSD license
+ * https://github.com/jhlywa/chess.js/blob/master/LICENSE
+ */
+
+var Chess = function(fen) {
+  var BLACK = 'b'
+  var WHITE = 'w'
+
+  var EMPTY = -1
+
+  var PAWN = 'p'
+  var KNIGHT = 'n'
+  var BISHOP = 'b'
+  var ROOK = 'r'
+  var QUEEN = 'q'
+  var KING = 'k'
+
+  var SYMBOLS = 'pnbrqkPNBRQK'
+
+  var DEFAULT_POSITION =
+    'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+
+  var POSSIBLE_RESULTS = ['1-0', '0-1', '1/2-1/2', '*']
+
+  var PAWN_OFFSETS = {
+    b: [16, 32, 17, 15],
+    w: [-16, -32, -17, -15]
+  }
+
+  var PIECE_OFFSETS = {
+    n: [-18, -33, -31, -14, 18, 33, 31, 14],
+    b: [-17, -15, 17, 15],
+    r: [-16, 1, 16, -1],
+    q: [-17, -16, -15, 1, 17, 16, 15, -1],
+    k: [-17, -16, -15, 1, 17, 16, 15, -1]
+  }
+
+  // prettier-ignore
+  var ATTACKS = [
+    20, 0, 0, 0, 0, 0, 0, 24,  0, 0, 0, 0, 0, 0,20, 0,
+     0,20, 0, 0, 0, 0, 0, 24,  0, 0, 0, 0, 0,20, 0, 0,
+     0, 0,20, 0, 0, 0, 0, 24,  0, 0, 0, 0,20, 0, 0, 0,
+     0, 0, 0,20, 0, 0, 0, 24,  0, 0, 0,20, 0, 0, 0, 0,
+     0, 0, 0, 0,20, 0, 0, 24,  0, 0,20, 0, 0, 0, 0, 0,
+     0, 0, 0, 0, 0,20, 2, 24,  2,20, 0, 0, 0, 0, 0, 0,
+     0, 0, 0, 0, 0, 2,53, 56, 53, 2, 0, 0, 0, 0, 0, 0,
+    24,24,24,24,24,24,56,  0, 56,24,24,24,24,24,24, 0,
+     0, 0, 0, 0, 0, 2,53, 56, 53, 2, 0, 0, 0, 0, 0, 0,
+     0, 0, 0, 0, 0,20, 2, 24,  2,20, 0, 0, 0, 0, 0, 0,
+     0, 0, 0, 0,20, 0, 0, 24,  0, 0,20, 0, 0, 0, 0, 0,
+     0, 0, 0,20, 0, 0, 0, 24,  0, 0, 0,20, 0, 0, 0, 0,
+     0, 0,20, 0, 0, 0, 0, 24,  0, 0, 0, 0,20, 0, 0, 0,
+     0,20, 0, 0, 0, 0, 0, 24,  0, 0, 0, 0, 0,20, 0, 0,
+    20, 0, 0, 0, 0, 0, 0, 24,  0, 0, 0, 0, 0, 0,20
+  ];
+
+  // prettier-ignore
+  var RAYS = [
+     17,  0,  0,  0,  0,  0,  0, 16,  0,  0,  0,  0,  0,  0, 15, 0,
+      0, 17,  0,  0,  0,  0,  0, 16,  0,  0,  0,  0,  0, 15,  0, 0,
+      0,  0, 17,  0,  0,  0,  0, 16,  0,  0,  0,  0, 15,  0,  0, 0,
+      0,  0,  0, 17,  0,  0,  0, 16,  0,  0,  0, 15,  0,  0,  0, 0,
+      0,  0,  0,  0, 17,  0,  0, 16,  0,  0, 15,  0,  0,  0,  0, 0,
+      0,  0,  0,  0,  0, 17,  0, 16,  0, 15,  0,  0,  0,  0,  0, 0,
+      0,  0,  0,  0,  0,  0, 17, 16, 15,  0,  0,  0,  0,  0,  0, 0,
+      1,  1,  1,  1,  1,  1,  1,  0, -1, -1,  -1,-1, -1, -1, -1, 0,
+      0,  0,  0,  0,  0,  0,-15,-16,-17,  0,  0,  0,  0,  0,  0, 0,
+      0,  0,  0,  0,  0,-15,  0,-16,  0,-17,  0,  0,  0,  0,  0, 0,
+      0,  0,  0,  0,-15,  0,  0,-16,  0,  0,-17,  0,  0,  0,  0, 0,
+      0,  0,  0,-15,  0,  0,  0,-16,  0,  0,  0,-17,  0,  0,  0, 0,
+      0,  0,-15,  0,  0,  0,  0,-16,  0,  0,  0,  0,-17,  0,  0, 0,
+      0,-15,  0,  0,  0,  0,  0,-16,  0,  0,  0,  0,  0,-17,  0, 0,
+    -15,  0,  0,  0,  0,  0,  0,-16,  0,  0,  0,  0,  0,  0,-17
+  ];
+
+  var SHIFTS = { p: 0, n: 1, b: 2, r: 3, q: 4, k: 5 }
+
+  var FLAGS = {
+    NORMAL: 'n',
+    CAPTURE: 'c',
+    BIG_PAWN: 'b',
+    EP_CAPTURE: 'e',
+    PROMOTION: 'p',
+    KSIDE_CASTLE: 'k',
+    QSIDE_CASTLE: 'q'
+  }
+
+  var BITS = {
+    NORMAL: 1,
+    CAPTURE: 2,
+    BIG_PAWN: 4,
+    EP_CAPTURE: 8,
+    PROMOTION: 16,
+    KSIDE_CASTLE: 32,
+    QSIDE_CASTLE: 64
+  }
+
+  var RANK_1 = 7
+  var RANK_2 = 6
+  var RANK_3 = 5
+  var RANK_4 = 4
+  var RANK_5 = 3
+  var RANK_6 = 2
+  var RANK_7 = 1
+  var RANK_8 = 0
+
+  // prettier-ignore
+  var SQUARES = {
+    a8:   0, b8:   1, c8:   2, d8:   3, e8:   4, f8:   5, g8:   6, h8:   7,
+    a7:  16, b7:  17, c7:  18, d7:  19, e7:  20, f7:  21, g7:  22, h7:  23,
+    a6:  32, b6:  33, c6:  34, d6:  35, e6:  36, f6:  37, g6:  38, h6:  39,
+    a5:  48, b5:  49, c5:  50, d5:  51, e5:  52, f5:  53, g5:  54, h5:  55,
+    a4:  64, b4:  65, c4:  66, d4:  67, e4:  68, f4:  69, g4:  70, h4:  71,
+    a3:  80, b3:  81, c3:  82, d3:  83, e3:  84, f3:  85, g3:  86, h3:  87,
+    a2:  96, b2:  97, c2:  98, d2:  99, e2: 100, f2: 101, g2: 102, h2: 103,
+    a1: 112, b1: 113, c1: 114, d1: 115, e1: 116, f1: 117, g1: 118, h1: 119
+  };
+
+  var ROOKS = {
+    w: [
+      { square: SQUARES.a1, flag: BITS.QSIDE_CASTLE },
+      { square: SQUARES.h1, flag: BITS.KSIDE_CASTLE }
+    ],
+    b: [
+      { square: SQUARES.a8, flag: BITS.QSIDE_CASTLE },
+      { square: SQUARES.h8, flag: BITS.KSIDE_CASTLE }
+    ]
+  }
+
+  var board = new Array(128)
+  var kings = { w: EMPTY, b: EMPTY }
+  var turn = WHITE
+  var castling = { w: 0, b: 0 }
+  var ep_square = EMPTY
+  var half_moves = 0
+  var move_number = 1
+  var history = []
+  var header = {}
+
+  /* if the user passes in a fen string, load it, else default to
+   * starting position
+   */
+  if (typeof fen === 'undefined') {
+    load(DEFAULT_POSITION)
+  } else {
+    load(fen)
+  }
+
+  function clear(keep_headers) {
+    if (typeof keep_headers === 'undefined') {
+      keep_headers = false
+    }
+
+    board = new Array(128)
+    kings = { w: EMPTY, b: EMPTY }
+    turn = WHITE
+    castling = { w: 0, b: 0 }
+    ep_square = EMPTY
+    half_moves = 0
+    move_number = 1
+    history = []
+    if (!keep_headers) header = {}
+    update_setup(generate_fen())
+  }
+
+  function reset() {
+    load(DEFAULT_POSITION)
+  }
+
+  function load(fen, keep_headers) {
+    if (typeof keep_headers === 'undefined') {
+      keep_headers = false
+    }
+
+    var tokens = fen.split(/\s+/)
+    var position = tokens[0]
+    var square = 0
+
+    if (!validate_fen(fen).valid) {
+      return false
+    }
+
+    clear(keep_headers)
+
+    for (var i = 0; i < position.length; i++) {
+      var piece = position.charAt(i)
+
+      if (piece === '/') {
+        square += 8
+      } else if (is_digit(piece)) {
+        square += parseInt(piece, 10)
+      } else {
+        var color = piece < 'a' ? WHITE : BLACK
+        put({ type: piece.toLowerCase(), color: color }, algebraic(square))
+        square++
+      }
+    }
+
+    turn = tokens[1]
+
+    if (tokens[2].indexOf('K') > -1) {
+      castling.w |= BITS.KSIDE_CASTLE
+    }
+    if (tokens[2].indexOf('Q') > -1) {
+      castling.w |= BITS.QSIDE_CASTLE
+    }
+    if (tokens[2].indexOf('k') > -1) {
+      castling.b |= BITS.KSIDE_CASTLE
+    }
+    if (tokens[2].indexOf('q') > -1) {
+      castling.b |= BITS.QSIDE_CASTLE
+    }
+
+    ep_square = tokens[3] === '-' ? EMPTY : SQUARES[tokens[3]]
+    half_moves = parseInt(tokens[4], 10)
+    move_number = parseInt(tokens[5], 10)
+
+    update_setup(generate_fen())
+
+    return true
+  }
+
+  /* TODO: this function is pretty much crap - it validates structure but
+   * completely ignores content (e.g. doesn't verify that each side has a king)
+   * ... we should rewrite this, and ditch the silly error_number field while
+   * we're at it
+   */
+  function validate_fen(fen) {
+    var errors = {
+      0: 'No errors.',
+      1: 'FEN string must contain six space-delimited fields.',
+      2: '6th field (move number) must be a positive integer.',
+      3: '5th field (half move counter) must be a non-negative integer.',
+      4: '4th field (en-passant square) is invalid.',
+      5: '3rd field (castling availability) is invalid.',
+      6: '2nd field (side to move) is invalid.',
+      7: "1st field (piece positions) does not contain 8 '/'-delimited rows.",
+      8: '1st field (piece positions) is invalid [consecutive numbers].',
+      9: '1st field (piece positions) is invalid [invalid piece].',
+      10: '1st field (piece positions) is invalid [row too large].',
+      11: 'Illegal en-passant square'
+    }
+
+    /* 1st criterion: 6 space-seperated fields? */
+    var tokens = fen.split(/\s+/)
+    if (tokens.length !== 6) {
+      return { valid: false, error_number: 1, error: errors[1] }
+    }
+
+    /* 2nd criterion: move number field is a integer value > 0? */
+    if (isNaN(tokens[5]) || parseInt(tokens[5], 10) <= 0) {
+      return { valid: false, error_number: 2, error: errors[2] }
+    }
+
+    /* 3rd criterion: half move counter is an integer >= 0? */
+    if (isNaN(tokens[4]) || parseInt(tokens[4], 10) < 0) {
+      return { valid: false, error_number: 3, error: errors[3] }
+    }
+
+    /* 4th criterion: 4th field is a valid e.p.-string? */
+    if (!/^(-|[abcdefgh][36])$/.test(tokens[3])) {
+      return { valid: false, error_number: 4, error: errors[4] }
+    }
+
+    /* 5th criterion: 3th field is a valid castle-string? */
+    if (!/^(KQ?k?q?|Qk?q?|kq?|q|-)$/.test(tokens[2])) {
+      return { valid: false, error_number: 5, error: errors[5] }
+    }
+
+    /* 6th criterion: 2nd field is "w" (white) or "b" (black)? */
+    if (!/^(w|b)$/.test(tokens[1])) {
+      return { valid: false, error_number: 6, error: errors[6] }
+    }
+
+    /* 7th criterion: 1st field contains 8 rows? */
+    var rows = tokens[0].split('/')
+    if (rows.length !== 8) {
+      return { valid: false, error_number: 7, error: errors[7] }
+    }
+
+    /* 8th criterion: every row is valid? */
+    for (var i = 0; i < rows.length; i++) {
+      /* check for right sum of fields AND not two numbers in succession */
+      var sum_fields = 0
+      var previous_was_number = false
+
+      for (var k = 0; k < rows[i].length; k++) {
+        if (!isNaN(rows[i][k])) {
+          if (previous_was_number) {
+            return { valid: false, error_number: 8, error: errors[8] }
+          }
+          sum_fields += parseInt(rows[i][k], 10)
+          previous_was_number = true
+        } else {
+          if (!/^[prnbqkPRNBQK]$/.test(rows[i][k])) {
+            return { valid: false, error_number: 9, error: errors[9] }
+          }
+          sum_fields += 1
+          previous_was_number = false
+        }
+      }
+      if (sum_fields !== 8) {
+        return { valid: false, error_number: 10, error: errors[10] }
+      }
+    }
+
+    if (
+      (tokens[3][1] == '3' && tokens[1] == 'w') ||
+      (tokens[3][1] == '6' && tokens[1] == 'b')
+    ) {
+      return { valid: false, error_number: 11, error: errors[11] }
+    }
+
+    /* everything's okay! */
+    return { valid: true, error_number: 0, error: errors[0] }
+  }
+
+  function generate_fen() {
+    var empty = 0
+    var fen = ''
+
+    for (var i = SQUARES.a8; i <= SQUARES.h1; i++) {
+      if (board[i] == null) {
+        empty++
+      } else {
+        if (empty > 0) {
+          fen += empty
+          empty = 0
+        }
+        var color = board[i].color
+        var piece = board[i].type
+
+        fen += color === WHITE ? piece.toUpperCase() : piece.toLowerCase()
+      }
+
+      if ((i + 1) & 0x88) {
+        if (empty > 0) {
+          fen += empty
+        }
+
+        if (i !== SQUARES.h1) {
+          fen += '/'
+        }
+
+        empty = 0
+        i += 8
+      }
+    }
+
+    var cflags = ''
+    if (castling[WHITE] & BITS.KSIDE_CASTLE) {
+      cflags += 'K'
+    }
+    if (castling[WHITE] & BITS.QSIDE_CASTLE) {
+      cflags += 'Q'
+    }
+    if (castling[BLACK] & BITS.KSIDE_CASTLE) {
+      cflags += 'k'
+    }
+    if (castling[BLACK] & BITS.QSIDE_CASTLE) {
+      cflags += 'q'
+    }
+
+    /* do we have an empty castling flag? */
+    cflags = cflags || '-'
+    var epflags = ep_square === EMPTY ? '-' : algebraic(ep_square)
+
+    return [fen, turn, cflags, epflags, half_moves, move_number].join(' ')
+  }
+
+  function set_header(args) {
+    for (var i = 0; i < args.length; i += 2) {
+      if (typeof args[i] === 'string' && typeof args[i + 1] === 'string') {
+        header[args[i]] = args[i + 1]
+      }
+    }
+    return header
+  }
+
+  /* called when the initial board setup is changed with put() or remove().
+   * modifies the SetUp and FEN properties of the header object.  if the FEN is
+   * equal to the default position, the SetUp and FEN are deleted
+   * the setup is only updated if history.length is zero, ie moves haven't been
+   * made.
+   */
+  function update_setup(fen) {
+    if (history.length > 0) return
+
+    if (fen !== DEFAULT_POSITION) {
+      header['SetUp'] = '1'
+      header['FEN'] = fen
+    } else {
+      delete header['SetUp']
+      delete header['FEN']
+    }
+  }
+
+  function get(square) {
+    var piece = board[SQUARES[square]]
+    return piece ? { type: piece.type, color: piece.color } : null
+  }
+
+  function put(piece, square) {
+    /* check for valid piece object */
+    if (!('type' in piece && 'color' in piece)) {
+      return false
+    }
+
+    /* check for piece */
+    if (SYMBOLS.indexOf(piece.type.toLowerCase()) === -1) {
+      return false
+    }
+
+    /* check for valid square */
+    if (!(square in SQUARES)) {
+      return false
+    }
+
+    var sq = SQUARES[square]
+
+    /* don't let the user place more than one king */
+    if (
+      piece.type == KING &&
+      !(kings[piece.color] == EMPTY || kings[piece.color] == sq)
+    ) {
+      return false
+    }
+
+    board[sq] = { type: piece.type, color: piece.color }
+    if (piece.type === KING) {
+      kings[piece.color] = sq
+    }
+
+    update_setup(generate_fen())
+
+    return true
+  }
+
+  function remove(square) {
+    var piece = get(square)
+    board[SQUARES[square]] = null
+    if (piece && piece.type === KING) {
+      kings[piece.color] = EMPTY
+    }
+
+    update_setup(generate_fen())
+
+    return piece
+  }
+
+  function build_move(board, from, to, flags, promotion) {
+    var move = {
+      color: turn,
+      from: from,
+      to: to,
+      flags: flags,
+      piece: board[from].type
+    }
+
+    if (promotion) {
+      move.flags |= BITS.PROMOTION
+      move.promotion = promotion
+    }
+
+    if (board[to]) {
+      move.captured = board[to].type
+    } else if (flags & BITS.EP_CAPTURE) {
+      move.captured = PAWN
+    }
+    return move
+  }
+
+  function generate_moves(options) {
+    function add_move(board, moves, from, to, flags) {
+      /* if pawn promotion */
+      if (
+        board[from].type === PAWN &&
+        (rank(to) === RANK_8 || rank(to) === RANK_1)
+      ) {
+        var pieces = [QUEEN, ROOK, BISHOP, KNIGHT]
+        for (var i = 0, len = pieces.length; i < len; i++) {
+          moves.push(build_move(board, from, to, flags, pieces[i]))
+        }
+      } else {
+        moves.push(build_move(board, from, to, flags))
+      }
+    }
+
+    var moves = []
+    var us = turn
+    var them = swap_color(us)
+    var second_rank = { b: RANK_7, w: RANK_2 }
+
+    var first_sq = SQUARES.a8
+    var last_sq = SQUARES.h1
+    var single_square = false
+
+    /* do we want legal moves? */
+    var legal =
+      typeof options !== 'undefined' && 'legal' in options
+        ? options.legal
+        : true
+
+    /* are we generating moves for a single square? */
+    if (typeof options !== 'undefined' && 'square' in options) {
+      if (options.square in SQUARES) {
+        first_sq = last_sq = SQUARES[options.square]
+        single_square = true
+      } else {
+        /* invalid square */
+        return []
+      }
+    }
+
+    for (var i = first_sq; i <= last_sq; i++) {
+      /* did we run off the end of the board */
+      if (i & 0x88) {
+        i += 7
+        continue
+      }
+
+      var piece = board[i]
+      if (piece == null || piece.color !== us) {
+        continue
+      }
+
+      if (piece.type === PAWN) {
+        /* single square, non-capturing */
+        var square = i + PAWN_OFFSETS[us][0]
+        if (board[square] == null) {
+          add_move(board, moves, i, square, BITS.NORMAL)
+
+          /* double square */
+          var square = i + PAWN_OFFSETS[us][1]
+          if (second_rank[us] === rank(i) && board[square] == null) {
+            add_move(board, moves, i, square, BITS.BIG_PAWN)
+          }
+        }
+
+        /* pawn captures */
+        for (j = 2; j < 4; j++) {
+          var square = i + PAWN_OFFSETS[us][j]
+          if (square & 0x88) continue
+
+          if (board[square] != null && board[square].color === them) {
+            add_move(board, moves, i, square, BITS.CAPTURE)
+          } else if (square === ep_square) {
+            add_move(board, moves, i, ep_square, BITS.EP_CAPTURE)
+          }
+        }
+      } else {
+        for (var j = 0, len = PIECE_OFFSETS[piece.type].length; j < len; j++) {
+          var offset = PIECE_OFFSETS[piece.type][j]
+          var square = i
+
+          while (true) {
+            square += offset
+            if (square & 0x88) break
+
+            if (board[square] == null) {
+              add_move(board, moves, i, square, BITS.NORMAL)
+            } else {
+              if (board[square].color === us) break
+              add_move(board, moves, i, square, BITS.CAPTURE)
+              break
+            }
+
+            /* break, if knight or king */
+            if (piece.type === 'n' || piece.type === 'k') break
+          }
+        }
+      }
+    }
+
+    /* check for castling if: a) we're generating all moves, or b) we're doing
+     * single square move generation on the king's square
+     */
+    if (!single_square || last_sq === kings[us]) {
+      /* king-side castling */
+      if (castling[us] & BITS.KSIDE_CASTLE) {
+        var castling_from = kings[us]
+        var castling_to = castling_from + 2
+
+        if (
+          board[castling_from + 1] == null &&
+          board[castling_to] == null &&
+          !attacked(them, kings[us]) &&
+          !attacked(them, castling_from + 1) &&
+          !attacked(them, castling_to)
+        ) {
+          add_move(board, moves, kings[us], castling_to, BITS.KSIDE_CASTLE)
+        }
+      }
+
+      /* queen-side castling */
+      if (castling[us] & BITS.QSIDE_CASTLE) {
+        var castling_from = kings[us]
+        var castling_to = castling_from - 2
+
+        if (
+          board[castling_from - 1] == null &&
+          board[castling_from - 2] == null &&
+          board[castling_from - 3] == null &&
+          !attacked(them, kings[us]) &&
+          !attacked(them, castling_from - 1) &&
+          !attacked(them, castling_to)
+        ) {
+          add_move(board, moves, kings[us], castling_to, BITS.QSIDE_CASTLE)
+        }
+      }
+    }
+
+    /* return all pseudo-legal moves (this includes moves that allow the king
+     * to be captured)
+     */
+    if (!legal) {
+      return moves
+    }
+
+    /* filter out illegal moves */
+    var legal_moves = []
+    for (var i = 0, len = moves.length; i < len; i++) {
+      make_move(moves[i])
+      if (!king_attacked(us)) {
+        legal_moves.push(moves[i])
+      }
+      undo_move()
+    }
+
+    return legal_moves
+  }
+
+  /* convert a move from 0x88 coordinates to Standard Algebraic Notation
+   * (SAN)
+   *
+   * @param {boolean} sloppy Use the sloppy SAN generator to work around over
+   * disambiguation bugs in Fritz and Chessbase.  See below:
+   *
+   * r1bqkbnr/ppp2ppp/2n5/1B1pP3/4P3/8/PPPP2PP/RNBQK1NR b KQkq - 2 4
+   * 4. ... Nge7 is overly disambiguated because the knight on c6 is pinned
+   * 4. ... Ne7 is technically the valid SAN
+   */
+  function move_to_san(move, sloppy) {
+    var output = ''
+
+    if (move.flags & BITS.KSIDE_CASTLE) {
+      output = 'O-O'
+    } else if (move.flags & BITS.QSIDE_CASTLE) {
+      output = 'O-O-O'
+    } else {
+      var disambiguator = get_disambiguator(move, sloppy)
+
+      if (move.piece !== PAWN) {
+        output += move.piece.toUpperCase() + disambiguator
+      }
+
+      if (move.flags & (BITS.CAPTURE | BITS.EP_CAPTURE)) {
+        if (move.piece === PAWN) {
+          output += algebraic(move.from)[0]
+        }
+        output += 'x'
+      }
+
+      output += algebraic(move.to)
+
+      if (move.flags & BITS.PROMOTION) {
+        output += '=' + move.promotion.toUpperCase()
+      }
+    }
+
+    make_move(move)
+    if (in_check()) {
+      if (in_checkmate()) {
+        output += '#'
+      } else {
+        output += '+'
+      }
+    }
+    undo_move()
+
+    return output
+  }
+
+  // parses all of the decorators out of a SAN string
+  function stripped_san(move) {
+    return move.replace(/=/, '').replace(/[+#]?[?!]*$/, '')
+  }
+
+  function attacked(color, square) {
+    for (var i = SQUARES.a8; i <= SQUARES.h1; i++) {
+      /* did we run off the end of the board */
+      if (i & 0x88) {
+        i += 7
+        continue
+      }
+
+      /* if empty square or wrong color */
+      if (board[i] == null || board[i].color !== color) continue
+
+      var piece = board[i]
+      var difference = i - square
+      var index = difference + 119
+
+      if (ATTACKS[index] & (1 << SHIFTS[piece.type])) {
+        if (piece.type === PAWN) {
+          if (difference > 0) {
+            if (piece.color === WHITE) return true
+          } else {
+            if (piece.color === BLACK) return true
+          }
+          continue
+        }
+
+        /* if the piece is a knight or a king */
+        if (piece.type === 'n' || piece.type === 'k') return true
+
+        var offset = RAYS[index]
+        var j = i + offset
+
+        var blocked = false
+        while (j !== square) {
+          if (board[j] != null) {
+            blocked = true
+            break
+          }
+          j += offset
+        }
+
+        if (!blocked) return true
+      }
+    }
+
+    return false
+  }
+
+  function king_attacked(color) {
+    return attacked(swap_color(color), kings[color])
+  }
+
+  function in_check() {
+    return king_attacked(turn)
+  }
+
+  function in_checkmate() {
+    return in_check() && generate_moves().length === 0
+  }
+
+  function in_stalemate() {
+    return !in_check() && generate_moves().length === 0
+  }
+
+  function insufficient_material() {
+    var pieces = {}
+    var bishops = []
+    var num_pieces = 0
+    var sq_color = 0
+
+    for (var i = SQUARES.a8; i <= SQUARES.h1; i++) {
+      sq_color = (sq_color + 1) % 2
+      if (i & 0x88) {
+        i += 7
+        continue
+      }
+
+      var piece = board[i]
+      if (piece) {
+        pieces[piece.type] = piece.type in pieces ? pieces[piece.type] + 1 : 1
+        if (piece.type === BISHOP) {
+          bishops.push(sq_color)
+        }
+        num_pieces++
+      }
+    }
+
+    /* k vs. k */
+    if (num_pieces === 2) {
+      return true
+    } else if (
+      /* k vs. kn .... or .... k vs. kb */
+      num_pieces === 3 &&
+      (pieces[BISHOP] === 1 || pieces[KNIGHT] === 1)
+    ) {
+      return true
+    } else if (num_pieces === pieces[BISHOP] + 2) {
+      /* kb vs. kb where any number of bishops are all on the same color */
+      var sum = 0
+      var len = bishops.length
+      for (var i = 0; i < len; i++) {
+        sum += bishops[i]
+      }
+      if (sum === 0 || sum === len) {
+        return true
+      }
+    }
+
+    return false
+  }
+
+  function in_threefold_repetition() {
+    /* TODO: while this function is fine for casual use, a better
+     * implementation would use a Zobrist key (instead of FEN). the
+     * Zobrist key would be maintained in the make_move/undo_move functions,
+     * avoiding the costly that we do below.
+     */
+    var moves = []
+    var positions = {}
+    var repetition = false
+
+    while (true) {
+      var move = undo_move()
+      if (!move) break
+      moves.push(move)
+    }
+
+    while (true) {
+      /* remove the last two fields in the FEN string, they're not needed
+       * when checking for draw by rep */
+      var fen = generate_fen()
+        .split(' ')
+        .slice(0, 4)
+        .join(' ')
+
+      /* has the position occurred three or move times */
+      positions[fen] = fen in positions ? positions[fen] + 1 : 1
+      if (positions[fen] >= 3) {
+        repetition = true
+      }
+
+      if (!moves.length) {
+        break
+      }
+      make_move(moves.pop())
+    }
+
+    return repetition
+  }
+
+  function push(move) {
+    history.push({
+      move: move,
+      kings: { b: kings.b, w: kings.w },
+      turn: turn,
+      castling: { b: castling.b, w: castling.w },
+      ep_square: ep_square,
+      half_moves: half_moves,
+      move_number: move_number
+    })
+  }
+
+  function make_move(move) {
+    var us = turn
+    var them = swap_color(us)
+    push(move)
+
+    board[move.to] = board[move.from]
+    board[move.from] = null
+
+    /* if ep capture, remove the captured pawn */
+    if (move.flags & BITS.EP_CAPTURE) {
+      if (turn === BLACK) {
+        board[move.to - 16] = null
+      } else {
+        board[move.to + 16] = null
+      }
+    }
+
+    /* if pawn promotion, replace with new piece */
+    if (move.flags & BITS.PROMOTION) {
+      board[move.to] = { type: move.promotion, color: us }
+    }
+
+    /* if we moved the king */
+    if (board[move.to].type === KING) {
+      kings[board[move.to].color] = move.to
+
+      /* if we castled, move the rook next to the king */
+      if (move.flags & BITS.KSIDE_CASTLE) {
+        var castling_to = move.to - 1
+        var castling_from = move.to + 1
+        board[castling_to] = board[castling_from]
+        board[castling_from] = null
+      } else if (move.flags & BITS.QSIDE_CASTLE) {
+        var castling_to = move.to + 1
+        var castling_from = move.to - 2
+        board[castling_to] = board[castling_from]
+        board[castling_from] = null
+      }
+
+      /* turn off castling */
+      castling[us] = ''
+    }
+
+    /* turn off castling if we move a rook */
+    if (castling[us]) {
+      for (var i = 0, len = ROOKS[us].length; i < len; i++) {
+        if (
+          move.from === ROOKS[us][i].square &&
+          castling[us] & ROOKS[us][i].flag
+        ) {
+          castling[us] ^= ROOKS[us][i].flag
+          break
+        }
+      }
+    }
+
+    /* turn off castling if we capture a rook */
+    if (castling[them]) {
+      for (var i = 0, len = ROOKS[them].length; i < len; i++) {
+        if (
+          move.to === ROOKS[them][i].square &&
+          castling[them] & ROOKS[them][i].flag
+        ) {
+          castling[them] ^= ROOKS[them][i].flag
+          break
+        }
+      }
+    }
+
+    /* if big pawn move, update the en passant square */
+    if (move.flags & BITS.BIG_PAWN) {
+      if (turn === 'b') {
+        ep_square = move.to - 16
+      } else {
+        ep_square = move.to + 16
+      }
+    } else {
+      ep_square = EMPTY
+    }
+
+    /* reset the 50 move counter if a pawn is moved or a piece is captured */
+    if (move.piece === PAWN) {
+      half_moves = 0
+    } else if (move.flags & (BITS.CAPTURE | BITS.EP_CAPTURE)) {
+      half_moves = 0
+    } else {
+      half_moves++
+    }
+
+    if (turn === BLACK) {
+      move_number++
+    }
+    turn = swap_color(turn)
+  }
+
+  function undo_move() {
+    var old = history.pop()
+    if (old == null) {
+      return null
+    }
+
+    var move = old.move
+    kings = old.kings
+    turn = old.turn
+    castling = old.castling
+    ep_square = old.ep_square
+    half_moves = old.half_moves
+    move_number = old.move_number
+
+    var us = turn
+    var them = swap_color(turn)
+
+    board[move.from] = board[move.to]
+    board[move.from].type = move.piece // to undo any promotions
+    board[move.to] = null
+
+    if (move.flags & BITS.CAPTURE) {
+      board[move.to] = { type: move.captured, color: them }
+    } else if (move.flags & BITS.EP_CAPTURE) {
+      var index
+      if (us === BLACK) {
+        index = move.to - 16
+      } else {
+        index = move.to + 16
+      }
+      board[index] = { type: PAWN, color: them }
+    }
+
+    if (move.flags & (BITS.KSIDE_CASTLE | BITS.QSIDE_CASTLE)) {
+      var castling_to, castling_from
+      if (move.flags & BITS.KSIDE_CASTLE) {
+        castling_to = move.to + 1
+        castling_from = move.to - 1
+      } else if (move.flags & BITS.QSIDE_CASTLE) {
+        castling_to = move.to - 2
+        castling_from = move.to + 1
+      }
+
+      board[castling_to] = board[castling_from]
+      board[castling_from] = null
+    }
+
+    return move
+  }
+
+  /* this function is used to uniquely identify ambiguous moves */
+  function get_disambiguator(move, sloppy) {
+    var moves = generate_moves({ legal: !sloppy })
+
+    var from = move.from
+    var to = move.to
+    var piece = move.piece
+
+    var ambiguities = 0
+    var same_rank = 0
+    var same_file = 0
+
+    for (var i = 0, len = moves.length; i < len; i++) {
+      var ambig_from = moves[i].from
+      var ambig_to = moves[i].to
+      var ambig_piece = moves[i].piece
+
+      /* if a move of the same piece type ends on the same to square, we'll
+       * need to add a disambiguator to the algebraic notation
+       */
+      if (piece === ambig_piece && from !== ambig_from && to === ambig_to) {
+        ambiguities++
+
+        if (rank(from) === rank(ambig_from)) {
+          same_rank++
+        }
+
+        if (file(from) === file(ambig_from)) {
+          same_file++
+        }
+      }
+    }
+
+    if (ambiguities > 0) {
+      /* if there exists a similar moving piece on the same rank and file as
+       * the move in question, use the square as the disambiguator
+       */
+      if (same_rank > 0 && same_file > 0) {
+        return algebraic(from)
+      } else if (same_file > 0) {
+        /* if the moving piece rests on the same file, use the rank symbol as the
+         * disambiguator
+         */
+        return algebraic(from).charAt(1)
+      } else {
+        /* else use the file symbol */
+        return algebraic(from).charAt(0)
+      }
+    }
+
+    return ''
+  }
+
+  function ascii() {
+    var s = '   +------------------------+\n'
+    for (var i = SQUARES.a8; i <= SQUARES.h1; i++) {
+      /* display the rank */
+      if (file(i) === 0) {
+        s += ' ' + '87654321'[rank(i)] + ' |'
+      }
+
+      /* empty piece */
+      if (board[i] == null) {
+        s += ' . '
+      } else {
+        var piece = board[i].type
+        var color = board[i].color
+        var symbol = color === WHITE ? piece.toUpperCase() : piece.toLowerCase()
+        s += ' ' + symbol + ' '
+      }
+
+      if ((i + 1) & 0x88) {
+        s += '|\n'
+        i += 8
+      }
+    }
+    s += '   +------------------------+\n'
+    s += '     a  b  c  d  e  f  g  h\n'
+
+    return s
+  }
+
+  // convert a move from Standard Algebraic Notation (SAN) to 0x88 coordinates
+  function move_from_san(move, sloppy) {
+    // strip off any move decorations: e.g Nf3+?!
+    var clean_move = stripped_san(move)
+
+    // if we're using the sloppy parser run a regex to grab piece, to, and from
+    // this should parse invalid SAN like: Pe2-e4, Rc1c4, Qf3xf7
+    if (sloppy) {
+      var matches = clean_move.match(
+        /([pnbrqkPNBRQK])?([a-h][1-8])x?-?([a-h][1-8])([qrbnQRBN])?/
+      )
+      if (matches) {
+        var piece = matches[1]
+        var from = matches[2]
+        var to = matches[3]
+        var promotion = matches[4]
+      }
+    }
+
+    var moves = generate_moves()
+    for (var i = 0, len = moves.length; i < len; i++) {
+      // try the strict parser first, then the sloppy parser if requested
+      // by the user
+      if (
+        clean_move === stripped_san(move_to_san(moves[i])) ||
+        (sloppy && clean_move === stripped_san(move_to_san(moves[i], true)))
+      ) {
+        return moves[i]
+      } else {
+        if (
+          matches &&
+          (!piece || piece.toLowerCase() == moves[i].piece) &&
+          SQUARES[from] == moves[i].from &&
+          SQUARES[to] == moves[i].to &&
+          (!promotion || promotion.toLowerCase() == moves[i].promotion)
+        ) {
+          return moves[i]
+        }
+      }
+    }
+
+    return null
+  }
+
+  /*****************************************************************************
+   * UTILITY FUNCTIONS
+   ****************************************************************************/
+  function rank(i) {
+    return i >> 4
+  }
+
+  function file(i) {
+    return i & 15
+  }
+
+  function algebraic(i) {
+    var f = file(i),
+      r = rank(i)
+    return 'abcdefgh'.substring(f, f + 1) + '87654321'.substring(r, r + 1)
+  }
+
+  function swap_color(c) {
+    return c === WHITE ? BLACK : WHITE
+  }
+
+  function is_digit(c) {
+    return '0123456789'.indexOf(c) !== -1
+  }
+
+  /* pretty = external move object */
+  function make_pretty(ugly_move) {
+    var move = clone(ugly_move)
+    move.san = move_to_san(move, false)
+    move.to = algebraic(move.to)
+    move.from = algebraic(move.from)
+
+    var flags = ''
+
+    for (var flag in BITS) {
+      if (BITS[flag] & move.flags) {
+        flags += FLAGS[flag]
+      }
+    }
+    move.flags = flags
+
+    return move
+  }
+
+  function clone(obj) {
+    var dupe = obj instanceof Array ? [] : {}
+
+    for (var property in obj) {
+      if (typeof property === 'object') {
+        dupe[property] = clone(obj[property])
+      } else {
+        dupe[property] = obj[property]
+      }
+    }
+
+    return dupe
+  }
+
+  function trim(str) {
+    return str.replace(/^\s+|\s+$/g, '')
+  }
+
+  /*****************************************************************************
+   * DEBUGGING UTILITIES
+   ****************************************************************************/
+  function perft(depth) {
+    var moves = generate_moves({ legal: false })
+    var nodes = 0
+    var color = turn
+
+    for (var i = 0, len = moves.length; i < len; i++) {
+      make_move(moves[i])
+      if (!king_attacked(color)) {
+        if (depth - 1 > 0) {
+          var child_nodes = perft(depth - 1)
+          nodes += child_nodes
+        } else {
+          nodes++
+        }
+      }
+      undo_move()
+    }
+
+    return nodes
+  }
+
+  return {
+    /***************************************************************************
+     * PUBLIC CONSTANTS (is there a better way to do this?)
+     **************************************************************************/
+    WHITE: WHITE,
+    BLACK: BLACK,
+    PAWN: PAWN,
+    KNIGHT: KNIGHT,
+    BISHOP: BISHOP,
+    ROOK: ROOK,
+    QUEEN: QUEEN,
+    KING: KING,
+    SQUARES: (function() {
+      /* from the ECMA-262 spec (section 12.6.4):
+       * "The mechanics of enumerating the properties ... is
+       * implementation dependent"
+       * so: for (var sq in SQUARES) { keys.push(sq); } might not be
+       * ordered correctly
+       */
+      var keys = []
+      for (var i = SQUARES.a8; i <= SQUARES.h1; i++) {
+        if (i & 0x88) {
+          i += 7
+          continue
+        }
+        keys.push(algebraic(i))
+      }
+      return keys
+    })(),
+    FLAGS: FLAGS,
+
+    /***************************************************************************
+     * PUBLIC API
+     **************************************************************************/
+    load: function(fen) {
+      return load(fen)
+    },
+
+    reset: function() {
+      return reset()
+    },
+
+    moves: function(options) {
+      /* The internal representation of a chess move is in 0x88 format, and
+       * not meant to be human-readable.  The code below converts the 0x88
+       * square coordinates to algebraic coordinates.  It also prunes an
+       * unnecessary move keys resulting from a verbose call.
+       */
+
+      var ugly_moves = generate_moves(options)
+      var moves = []
+
+      for (var i = 0, len = ugly_moves.length; i < len; i++) {
+        /* does the user want a full move object (most likely not), or just
+         * SAN
+         */
+        if (
+          typeof options !== 'undefined' &&
+          'verbose' in options &&
+          options.verbose
+        ) {
+          moves.push(make_pretty(ugly_moves[i]))
+        } else {
+          moves.push(move_to_san(ugly_moves[i], false))
+        }
+      }
+
+      return moves
+    },
+
+    in_check: function() {
+      return in_check()
+    },
+
+    in_checkmate: function() {
+      return in_checkmate()
+    },
+
+    in_stalemate: function() {
+      return in_stalemate()
+    },
+
+    in_draw: function() {
+      return (
+        half_moves >= 100 ||
+        in_stalemate() ||
+        insufficient_material() ||
+        in_threefold_repetition()
+      )
+    },
+
+    insufficient_material: function() {
+      return insufficient_material()
+    },
+
+    in_threefold_repetition: function() {
+      return in_threefold_repetition()
+    },
+
+    game_over: function() {
+      return (
+        half_moves >= 100 ||
+        in_checkmate() ||
+        in_stalemate() ||
+        insufficient_material() ||
+        in_threefold_repetition()
+      )
+    },
+
+    validate_fen: function(fen) {
+      return validate_fen(fen)
+    },
+
+    fen: function() {
+      return generate_fen()
+    },
+
+    board: function() {
+      var output = [],
+        row = []
+
+      for (var i = SQUARES.a8; i <= SQUARES.h1; i++) {
+        if (board[i] == null) {
+          row.push(null)
+        } else {
+          row.push({ type: board[i].type, color: board[i].color })
+        }
+        if ((i + 1) & 0x88) {
+          output.push(row)
+          row = []
+          i += 8
+        }
+      }
+
+      return output
+    },
+
+    pgn: function(options) {
+      /* using the specification from http://www.chessclub.com/help/PGN-spec
+       * example for html usage: .pgn({ max_width: 72, newline_char: "<br />" })
+       */
+      var newline =
+        typeof options === 'object' && typeof options.newline_char === 'string'
+          ? options.newline_char
+          : '\n'
+      var max_width =
+        typeof options === 'object' && typeof options.max_width === 'number'
+          ? options.max_width
+          : 0
+      var result = []
+      var header_exists = false
+
+      /* add the PGN header headerrmation */
+      for (var i in header) {
+        /* TODO: order of enumerated properties in header object is not
+         * guaranteed, see ECMA-262 spec (section 12.6.4)
+         */
+        result.push('[' + i + ' "' + header[i] + '"]' + newline)
+        header_exists = true
+      }
+
+      if (header_exists && history.length) {
+        result.push(newline)
+      }
+
+      /* pop all of history onto reversed_history */
+      var reversed_history = []
+      while (history.length > 0) {
+        reversed_history.push(undo_move())
+      }
+
+      var moves = []
+      var move_string = ''
+
+      /* build the list of moves.  a move_string looks like: "3. e3 e6" */
+      while (reversed_history.length > 0) {
+        var move = reversed_history.pop()
+
+        /* if the position started with black to move, start PGN with 1. ... */
+        if (!history.length && move.color === 'b') {
+          move_string = move_number + '. ...'
+        } else if (move.color === 'w') {
+          /* store the previous generated move_string if we have one */
+          if (move_string.length) {
+            moves.push(move_string)
+          }
+          move_string = move_number + '.'
+        }
+
+        move_string = move_string + ' ' + move_to_san(move, false)
+        make_move(move)
+      }
+
+      /* are there any other leftover moves? */
+      if (move_string.length) {
+        moves.push(move_string)
+      }
+
+      /* is there a result? */
+      if (typeof header.Result !== 'undefined') {
+        moves.push(header.Result)
+      }
+
+      /* history should be back to what is was before we started generating PGN,
+       * so join together moves
+       */
+      if (max_width === 0) {
+        return result.join('') + moves.join(' ')
+      }
+
+      /* wrap the PGN output at max_width */
+      var current_width = 0
+      for (var i = 0; i < moves.length; i++) {
+        /* if the current move will push past max_width */
+        if (current_width + moves[i].length > max_width && i !== 0) {
+          /* don't end the line with whitespace */
+          if (result[result.length - 1] === ' ') {
+            result.pop()
+          }
+
+          result.push(newline)
+          current_width = 0
+        } else if (i !== 0) {
+          result.push(' ')
+          current_width++
+        }
+        result.push(moves[i])
+        current_width += moves[i].length
+      }
+
+      return result.join('')
+    },
+
+    load_pgn: function(pgn, options) {
+      // allow the user to specify the sloppy move parser to work around over
+      // disambiguation bugs in Fritz and Chessbase
+      var sloppy =
+        typeof options !== 'undefined' && 'sloppy' in options
+          ? options.sloppy
+          : false
+
+      function mask(str) {
+        return str.replace(/\\/g, '\\')
+      }
+
+      function has_keys(object) {
+        for (var key in object) {
+          return true
+        }
+        return false
+      }
+
+      function parse_pgn_header(header, options) {
+        var newline_char =
+          typeof options === 'object' &&
+          typeof options.newline_char === 'string'
+            ? options.newline_char
+            : '\r?\n'
+        var header_obj = {}
+        var headers = header.split(new RegExp(mask(newline_char)))
+        var key = ''
+        var value = ''
+
+        for (var i = 0; i < headers.length; i++) {
+          key = headers[i].replace(/^\[([A-Z][A-Za-z]*)\s.*\]$/, '$1')
+          value = headers[i].replace(/^\[[A-Za-z]+\s"(.*)"\]$/, '$1')
+          if (trim(key).length > 0) {
+            header_obj[key] = value
+          }
+        }
+
+        return header_obj
+      }
+
+      var newline_char =
+        typeof options === 'object' && typeof options.newline_char === 'string'
+          ? options.newline_char
+          : '\r?\n'
+
+      // RegExp to split header. Takes advantage of the fact that header and movetext
+      // will always have a blank line between them (ie, two newline_char's).
+      // With default newline_char, will equal: /^(\[((?:\r?\n)|.)*\])(?:\r?\n){2}/
+      var header_regex = new RegExp(
+        '^(\\[((?:' +
+          mask(newline_char) +
+          ')|.)*\\])' +
+          '(?:' +
+          mask(newline_char) +
+          '){2}'
+      )
+
+      // If no header given, begin with moves.
+      var header_string = header_regex.test(pgn)
+        ? header_regex.exec(pgn)[1]
+        : ''
+
+      // Put the board in the starting position
+      reset()
+
+      /* parse PGN header */
+      var headers = parse_pgn_header(header_string, options)
+      for (var key in headers) {
+        set_header([key, headers[key]])
+      }
+
+      /* load the starting position indicated by [Setup '1'] and
+       * [FEN position] */
+      if (headers['SetUp'] === '1') {
+        if (!('FEN' in headers && load(headers['FEN'], true))) {
+          // second argument to load: don't clear the headers
+          return false
+        }
+      }
+
+      /* delete header to get the moves */
+      var ms = pgn
+        .replace(header_string, '')
+        .replace(new RegExp(mask(newline_char), 'g'), ' ')
+
+      /* delete comments */
+      ms = ms.replace(/(\{[^}]+\})+?/g, '')
+
+      /* delete recursive annotation variations */
+      var rav_regex = /(\([^\(\)]+\))+?/g
+      while (rav_regex.test(ms)) {
+        ms = ms.replace(rav_regex, '')
+      }
+
+      /* delete move numbers */
+      ms = ms.replace(/\d+\.(\.\.)?/g, '')
+
+      /* delete ... indicating black to move */
+      ms = ms.replace(/\.\.\./g, '')
+
+      /* delete numeric annotation glyphs */
+      ms = ms.replace(/\$\d+/g, '')
+
+      /* trim and get array of moves */
+      var moves = trim(ms).split(new RegExp(/\s+/))
+
+      /* delete empty entries */
+      moves = moves
+        .join(',')
+        .replace(/,,+/g, ',')
+        .split(',')
+      var move = ''
+
+      for (var half_move = 0; half_move < moves.length - 1; half_move++) {
+        move = move_from_san(moves[half_move], sloppy)
+
+        /* move not possible! (don't clear the board to examine to show the
+         * latest valid position)
+         */
+        if (move == null) {
+          return false
+        } else {
+          make_move(move)
+        }
+      }
+
+      /* examine last move */
+      move = moves[moves.length - 1]
+      if (POSSIBLE_RESULTS.indexOf(move) > -1) {
+        if (has_keys(header) && typeof header.Result === 'undefined') {
+          set_header(['Result', move])
+        }
+      } else {
+        move = move_from_san(move, sloppy)
+        if (move == null) {
+          return false
+        } else {
+          make_move(move)
+        }
+      }
+      return true
+    },
+
+    header: function() {
+      return set_header(arguments)
+    },
+
+    ascii: function() {
+      return ascii()
+    },
+
+    turn: function() {
+      return turn
+    },
+
+    move: function(move, options) {
+      /* The move function can be called with in the following parameters:
+       *
+       * .move('Nxb7')      <- where 'move' is a case-sensitive SAN string
+       *
+       * .move({ from: 'h7', <- where the 'move' is a move object (additional
+       *         to :'h8',      fields are ignored)
+       *         promotion: 'q',
+       *      })
+       */
+
+      // allow the user to specify the sloppy move parser to work around over
+      // disambiguation bugs in Fritz and Chessbase
+      var sloppy =
+        typeof options !== 'undefined' && 'sloppy' in options
+          ? options.sloppy
+          : false
+
+      var move_obj = null
+
+      if (typeof move === 'string') {
+        move_obj = move_from_san(move, sloppy)
+      } else if (typeof move === 'object') {
+        var moves = generate_moves()
+
+        /* convert the pretty move object to an ugly move object */
+        for (var i = 0, len = moves.length; i < len; i++) {
+          if (
+            move.from === algebraic(moves[i].from) &&
+            move.to === algebraic(moves[i].to) &&
+            (!('promotion' in moves[i]) ||
+              move.promotion === moves[i].promotion)
+          ) {
+            move_obj = moves[i]
+            break
+          }
+        }
+      }
+
+      /* failed to find move */
+      if (!move_obj) {
+        return null
+      }
+
+      /* need to make a copy of move because we can't generate SAN after the
+       * move is made
+       */
+      var pretty_move = make_pretty(move_obj)
+
+      make_move(move_obj)
+
+      return pretty_move
+    },
+
+    undo: function() {
+      var move = undo_move()
+      return move ? make_pretty(move) : null
+    },
+
+    clear: function() {
+      return clear()
+    },
+
+    put: function(piece, square) {
+      return put(piece, square)
+    },
+
+    get: function(square) {
+      return get(square)
+    },
+
+    remove: function(square) {
+      return remove(square)
+    },
+
+    perft: function(depth) {
+      return perft(depth)
+    },
+
+    square_color: function(square) {
+      if (square in SQUARES) {
+        var sq_0x88 = SQUARES[square]
+        return (rank(sq_0x88) + file(sq_0x88)) % 2 === 0 ? 'light' : 'dark'
+      }
+
+      return null
+    },
+
+    history: function(options) {
+      var reversed_history = []
+      var move_history = []
+      var verbose =
+        typeof options !== 'undefined' &&
+        'verbose' in options &&
+        options.verbose
+
+      while (history.length > 0) {
+        reversed_history.push(undo_move())
+      }
+
+      while (reversed_history.length > 0) {
+        var move = reversed_history.pop()
+        if (verbose) {
+          move_history.push(make_pretty(move))
+        } else {
+          move_history.push(move_to_san(move))
+        }
+        make_move(move)
+      }
+
+      return move_history
+    }
+  }
+}
+
+/* export Chess object if using node or any other CommonJS compatible
+ * environment */
+if (typeof exports !== 'undefined') exports.Chess = Chess
+/* export Chess object for any RequireJS compatible environment */
+if (typeof define !== 'undefined')
+  define(function() {
+    return Chess
+  })
+</script>
+<script>
+const $=id=>document.getElementById(id),V={p:100,n:320,b:330,r:500,q:900,k:0},S=d=>'<svg viewBox="0 0 40 40" aria-hidden="true">'+d+'<rect x="8" y="32" width="24" height="5" rx="2"/></svg>',
+G={p:S('<path d="M12 33q2-10 6-13h4q4 3 6 13z"/><circle cx="20" cy="15" r="7"/>'),
+r:S('<path d="M11 33l3-17h-4V7h5v4h3V7h4v4h3V7h5v9h-4l3 17z"/>'),
+n:S('<path d="M12 33q0-9 9-15l-8 4-5-3 8-11 3-1 1-4 4 5q9 5 7 25z"/>'),
+b:S('<path d="M13 33l4-9q-6-5-3-11l6-7 6 7q3 6-3 11l4 9z"/><circle cx="20" cy="5" r="2.5"/>'),
+q:S('<path d="M12 33L7 11l8 9 5-15 5 15 8-9-5 22z"/><circle cx="20" cy="5" r="2.5"/>'),
+k:S('<path d="M18 2h4v4h4v4h-4v5h-4v-5h-4V6h4zM12 33q-10-13 0-18 5-2 8 4 3-6 8-4 10 5 0 18z"/>')};
+// a small synthesized orchestra in a generated concert hall
+let hall=null;
+function stage(){
+  if(mute)return false;
+  try{
+    ac=ac||new AudioContext();ac.resume();
+    if(!hall){
+      const len=ac.sampleRate*2,b=ac.createBuffer(2,len,ac.sampleRate);
+      for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);}
+      const rv=ac.createConvolver(),wet=ac.createGain(),mix=ac.createDynamicsCompressor();
+      rv.buffer=b;wet.gain.value=.35;mix.connect(ac.destination);mix.connect(rv);rv.connect(wet).connect(ac.destination);hall=mix;
+    }
+    return true;
+  }catch(e){return false;}
+}
+function players(f,w,d,v,attack,bright){
+  const n=ac.currentTime+w,lp=ac.createBiquadFilter(),a=ac.createGain(),vib=ac.createOscillator(),depth=ac.createGain();
+  lp.type='lowpass';lp.frequency.setValueAtTime(bright*.4,n);lp.frequency.linearRampToValueAtTime(bright,n+attack);
+  a.gain.setValueAtTime(0,n);a.gain.linearRampToValueAtTime(v,n+attack);a.gain.setValueAtTime(v,n+Math.max(attack,d*.6));a.gain.linearRampToValueAtTime(0,n+d);
+  vib.frequency.value=5.2;depth.gain.value=7;vib.connect(depth);vib.start(n);vib.stop(n+d);
+  [-11,0,9].forEach(c=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=c;depth.connect(o.detune);o.connect(lp);o.start(n);o.stop(n+d);});
+  lp.connect(a).connect(hall);
+}
+function timpani(w,v){
+  const n=ac.currentTime+w,o=ac.createOscillator(),a=ac.createGain();
+  o.frequency.setValueAtTime(98,n);o.frequency.exponentialRampToValueAtTime(65,n+.5);
+  a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.001,n+.8);
+  o.connect(a).connect(hall);o.start(n);o.stop(n+.8);
+}
+function cymbal(w,v){
+  const n=ac.currentTime+w,len=ac.sampleRate*1.6|0,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);
+  const src=ac.createBufferSource(),hp=ac.createBiquadFilter(),a=ac.createGain();
+  src.buffer=b;hp.type='highpass';hp.frequency.value=5000;a.gain.value=v;src.connect(hp).connect(a).connect(hall);src.start(n);
+}
+function riser(gold){
+  if(!stage())return;
+  (gold?[104,156,208,262]:[98,147,196]).forEach(f=>players(f,0,1.2,.035,1,1800));
+  for(let i=0;i<14;i++)timpani(i*.078,.03+i*.014);
+}
+function impact(gold){
+  if(!stage())return;
+  const chord=(list,w,d,v)=>list.forEach(f=>players(f,w,d,v,.05,3200));
+  timpani(0,.8);cymbal(0,.25);
+  if(!gold){chord([131,196,262,330,392,523],0,1.8,.035);return;}
+  chord([104,208,262,311,415],0,.4,.04);chord([117,233,294,349,466],.35,.4,.04);chord([131,196,262,330,392,523,659,784],.7,2.4,.032);
+  timpani(.35,.7);timpani(.7,1);cymbal(.7,.45);
+  [1047,1319,1568,2093].forEach((f,i)=>tone(f,1,'sine',.07,.75+i*.12));
+}
+// back-to-back only: flash, gold shockwave rings, sparks and a screen shake
+function burst(sq){
+  const r=sq.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  const fx=(css,f,d,w)=>{const e=document.createElement('div');e.style.cssText='position:fixed;pointer-events:none;z-index:30;'+css;document.body.appendChild(e);e.animate(f,{duration:d,delay:w||0,easing:'cubic-bezier(.15,.8,.3,1)',fill:'both'}).onfinish=()=>e.remove();};
+  fx('inset:0;background:radial-gradient(circle at '+x+'px '+y+'px,#fff,#e6b42299 25%,#000c 80%)',[{opacity:1},{opacity:0}],900);
+  [0,150,300].forEach(w=>fx('left:'+(x-30)+'px;top:'+(y-30)+'px;width:60px;height:60px;border-radius:50%;border:5px solid #ffd760;box-shadow:0 0 24px #e6b422,inset 0 0 24px #e6b422',[{transform:'scale(.2)',opacity:1},{transform:'scale(11)',opacity:0}],900,w));
+  for(let i=0;i<50;i++){
+    const a=Math.random()*6.283,d=80+Math.random()*240,z=3+Math.random()*7;
+    fx('left:'+x+'px;top:'+y+'px;width:'+z+'px;height:'+z+'px;background:'+['#fff3c4','#ffd760','#b8860b'][i%3]+';box-shadow:0 0 8px #e6b422',[{transform:'none',opacity:1},{transform:'translate('+Math.cos(a)*d+'px,'+(Math.sin(a)*d+100)+'px) rotate(400deg)',opacity:0}],900+Math.random()*600);
+  }
+  document.querySelector('main').animate([0,18,-16,13,-10,7,-4,0].map(v=>({transform:'translate('+v+'px,'+-v/2+'px)'})),{duration:700});
+}
+function slam(m,force){
+  if(!anim)return;
+  const gold=force||tags[g.history().length-1]==='!!!!',hue=gold?'#e6b422':'#12c4d6';
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const at=q=>[q.charCodeAt(0)-97,8-q[1]],[fx,fy]=at(m.from),[tx,ty]=at(m.to),cells=[...$('b').children],dx=tx-fx,dy=ty-fy;
+  const path=[[fx,fy]];
+  if(m.piece==='n'){
+    const wide=Math.abs(dx)>1,mid=wide?[tx,fy]:[fx,ty];
+    path.push([(fx+mid[0])/2,(fy+mid[1])/2],mid,[tx,ty]);
+  }else for(let i=1,n=Math.max(Math.abs(dx),Math.abs(dy));i<=n;i++)path.push([fx+dx*i/n,fy+dy*i/n]);
+  const lit=path.map(([x,y])=>y*8+x),sq=cells[ty*8+tx],el=sq.firstChild,w=sq.offsetWidth;
+  cells.forEach((c,i)=>{if(!lit.includes(i))c.animate([{opacity:1},{opacity:.05,offset:.2},{opacity:.05,offset:.72},{opacity:1}],{duration:1550,easing:'ease-in-out'}).id='dim';});
+  sq.style.zIndex=3;
+  const T=(x,y,up,k)=>'translate('+(x-tx)*w+'px,'+(y-ty-up)*w+'px) scale('+k+')';
+  const frames=[{transform:T(fx,fy,0,1),offset:0,easing:'ease-out'},{transform:T(fx,fy,.35,1.45),offset:.25,easing:m.piece==='n'?'ease-in':'cubic-bezier(.45,0,.25,1)'}];
+  if(m.piece==='n'){const [mx,my]=path[2];frames.push({transform:T(mx,my,.45,1.55),offset:.55,easing:'ease-out'});}
+  frames.push({transform:T(tx,ty,.5,1.7),offset:.84,easing:'cubic-bezier(.7,0,1,1)'},{transform:'none',offset:1});
+  el.style.filter='drop-shadow(0 6px 8px '+hue+')';
+  $('b').animate([{transform:'none'},{transform:'scale(1.05)',offset:.82},{transform:'none'}],{duration:1200,easing:'ease-in-out'});
+  riser(gold);
+  el.animate(frames,{duration:1100}).onfinish=()=>{
+    cells.forEach((c,i)=>{
+      
+      const o=document.createElement('div');
+      o.style.cssText='position:absolute;inset:0;background:'+((i%8+(i>>3))%2&&gold?'#111':hue)+';opacity:0;pointer-events:none';
+      c.appendChild(o);
+      c.animate([{transform:'none'},{transform:'translateY(-16%) scale(1.05)',offset:.4},{transform:'translateY(3%)',offset:.75},{transform:'none'}],{duration:450,delay:Math.hypot(i%8-tx,(i>>3)-ty)*50,easing:'ease-out'});
+      o.animate([{opacity:0},{opacity:.75},{opacity:0}],{duration:360,delay:Math.hypot(i%8-tx,(i>>3)-ty)*50,easing:'ease-in-out'}).onfinish=()=>o.remove();
+    });
+    const tag=document.createElement('em');
+    tag.textContent=gold?'!!!! Back to back':'!! Brilliant';tag.className='tag'+(tx>4?' left':'')+(gold?' gold':'');
+    sq.appendChild(tag);
+    tag.animate([{transform:'scale(0)'},{transform:'scale(1.2)'},{transform:'none'}],{duration:400});
+    el.style.filter='';
+    el.animate([{transform:'scale(1.3,.7)'},{transform:'scale(.92,1.1)'},{transform:'none'}],{duration:320,easing:'ease-out'});
+    impact(gold);
+    if(gold)burst(sq);
+    if(navigator.vibrate)navigator.vibrate(80);
+  };
+}
+let mode='free',start,edit=false,brush='wq',review=null,elo=800;
+let g=new Chess(),sel=null,busy=false,tags=[],gen=0,shown=0;
+const SIGN={Book:'📖',Forced:'□',Brilliant:'!!',Great:'!',Best:'★',Good:'✓',Inaccuracy:'?!',Mistake:'?',Blunder:'??'},
+COLOR={'!!!!':'linear-gradient(135deg,#b8860b,#ffd760,#b8860b)','!!':'#0b8f90','!':'#2f6fb0','★':'#3f8f3f','✓':'#5c7f62','?!':'#a87800','?':'#d0661c','??':'#c02f2f','📖':'#8a6a48','□':'#666'},
+BOOK=['e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O','e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6','e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7','e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6','e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4','e4 e5 Nc3 Nf6','e4 e5 f4 exf4 Nf3','e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6','e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5','e4 c5 Nf3 e6 d4 cxd4 Nxd4','e4 c5 Nc3 Nc6','e4 e6 d4 d5 Nc3 Nf6','e4 e6 d4 d5 e5 c5','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5','e4 c6 d4 d5 e5 Bf5','e4 d5 exd5 Qxd5 Nc3 Qa5','e4 d6 d4 Nf6 Nc3 g6','d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7','d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4','d4 d5 c4 dxc4 Nf3 Nf6','d4 d5 Bf4 Nf6 e3 c5','d4 Nf6 c4 g6 Nc3 Bg7 e4 d6','d4 Nf6 c4 e6 Nc3 Bb4','d4 Nf6 c4 e6 Nf3 b6','c4 e5 Nc3 Nf6','Nf3 d5 g3 Nf6 Bg2'];
+function badge(){
+  const h=g.history({verbose:true});let i=h.length-1;
+  if(!tags[i])i--;
+  if(!tags[i]||(i<h.length-1&&h[i].to===h[h.length-1].to))return;
+  const s=h[i].to,e=document.createElement('i');
+  e.className='q';e.textContent=tags[i];e.style.background=COLOR[tags[i]];
+  $('b').children[(8-s[1])*8+s.charCodeAt(0)-97].appendChild(e);
+}
+let ac=null,mute=false;
+function tone(f,d,t,v,w){
+  if(mute)return;
+  try{
+    ac=ac||new AudioContext();ac.resume();
+    const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime+(w||0);
+    o.type=t||'triangle';o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f*.7,n+d);
+    a.gain.setValueAtTime(v||.2,n);a.gain.exponentialRampToValueAtTime(.001,n+d);
+    o.connect(a).connect(ac.destination);o.start(n);o.stop(n+d);
+  }catch(e){}
+}
+// a wooden knock: a filtered click plus a short low body
+function knock(v,f,w){
+  if(mute)return;
+  tone(f/6,.07,'sine',v*.5,w);
+  try{
+    const len=ac.sampleRate*.06|0,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(len/7));
+    const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),a=ac.createGain();
+    src.buffer=buf;bp.type='bandpass';bp.frequency.value=f*(.92+Math.random()*.16);bp.Q.value=2.5;a.gain.value=v*3;
+    src.connect(bp).connect(a).connect(ac.destination);src.start(ac.currentTime+(w||0));
+  }catch(e){}
+}
+function sound(san){
+  if(san.includes('x')){knock(.45,1700);knock(.55,800,.055);}
+  else knock(.5,1000);
+  if(san.includes('#'))[0,.14,.3].forEach((w,i)=>knock(.6,900-i*200,.2+w));
+  else if(san.includes('+')){tone(1250,.12,'triangle',.22,.03);tone(1870,.18,'sine',.14,.03);}
+}
+let ended='';
+function finale(){
+  if(edit||!g.history().length){ended='';return;}
+  if(!g.in_checkmate()){ended='';return;}
+  const fresh=ended!==g.fen()&&!matchMedia('(prefers-reduced-motion:reduce)').matches;ended=g.fen();
+  const cells=$('b').children,loser=g.turn(),mate=g.history({verbose:true}).pop().to;
+  cells[(8-mate[1])*8+mate.charCodeAt(0)-97].classList.add('win');
+  g.board().flat().forEach((p,n)=>{
+    if(!p||p.type!=='k')return;
+    const lost=p.color===loser,c=document.createElement('i');
+    cells[n].classList.add(lost?'loss':'win');
+    c.className='crown'+(lost?' fallen':'');
+    c.innerHTML='<svg viewBox="0 0 24 16"><path d="M2 15L1 3l6 5 5-8 5 8 6-5-1 12z"/></svg>';
+    cells[n].appendChild(c);
+    if(!lost){
+      const show=()=>{$('who').textContent=(p.color==='w'?'White':'Black')+' wins';$('end').hidden=false;$('end').animate([{transform:'translate(-50%,-40%) scale(.85)',opacity:0},{transform:'translate(-50%,-50%)',opacity:1}],{duration:350,easing:'cubic-bezier(.22,1,.36,1)'});};
+      clearTimeout(card);if(!review)card=setTimeout(show,fresh?1600:0);
+    }
+    if(!fresh)return;
+    const soft='cubic-bezier(.22,1,.36,1)';
+    c.animate(lost?[{transform:'translateY(-110%)'},{transform:'translateY(-125%) rotate(-12deg)',offset:.3},{transform:'translateY(12%) rotate(148deg)',offset:.75},{transform:'translateY(0) rotate(135deg)'}]:[{transform:'translateY(-180%) scale(2.2) rotate(-25deg)',opacity:0},{transform:'translateY(8%) scale(.9)',opacity:1,offset:.7},{transform:'none'}],{duration:lost?900:650,delay:lost?300:550,easing:soft,fill:'backwards'});
+    cells[n].animate([{filter:'saturate(0) brightness(1.4)'},{filter:'none'}],{duration:600,delay:220,fill:'backwards'});
+    if(lost)cells[n].firstChild.animate([0,-9,8,-6,4,0].map(v=>({transform:'translateX('+v+'%)'})),{duration:450,delay:230});
+  });
+}
+function slide(){
+  const h=g.history({verbose:true}),m=h[h.length-1],fresh=h.length>shown;shown=h.length;
+  if(fresh)sound(m.san);
+  if(!fresh||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const at=s=>[s.charCodeAt(0)-97,8-s[1]],[fx,fy]=at(m.from),[tx,ty]=at(m.to),sq=$('b').children[ty*8+tx],el=sq.firstChild,w=sq.offsetWidth;
+  sq.style.zIndex=2;
+  el.animate([{transform:'translate('+(fx-tx)*w+'px,'+(fy-ty)*w+'px)'},{transform:'none'}],{duration:m.san.includes('x')?150:220,easing:'cubic-bezier(.22,1,.36,1)'});
+}
+
+function evalPos(){
+  let s=0;g.board().forEach((r,y)=>r.forEach((p,x)=>{if(!p)return;
+    const center=7-Math.abs(3.5-x)-Math.abs(3.5-y);
+    let v=V[p.type]+(p.type==='k'?0:center*(p.type==='p'?3:6));
+    if(p.type==='p')v+=(p.color==='w'?6-y:y-1)*4;
+    s+=p.color==='w'?v:-v;}));
+  return g.turn()==='w'?s:-s;
+}
+const order=m=>m.sort((a,b)=>rank(b)-rank(a));
+const rank=m=>(m.captured?10*V[m.captured]-V[m.piece]+1000:0)+(m.san.includes('+')?500:0);
+function search(d,a,b,q){
+  const e=d<=0?evalPos():0;
+  if(d<=0&&(e>=b||q>=3)&&!g.in_check())return e;
+  const all=g.moves({verbose:true});
+  if(!all.length)return g.in_check()?-100000-d:0;
+  let list=all;
+  if(d<=0){
+    if(e>=b||q>=3)return e;
+    a=Math.max(a,e);
+    list=all.filter(m=>m.captured);
+  }
+  for(const m of order(list)){
+    g.move(m);
+    const s=-search(d-1,-b,-a,d<=0?q+1:0);
+    g.undo();
+    if(s>=b)return s;
+    if(s>a)a=s;
+  }
+  return a;
+}
+const score=m=>{g.move(m);const s=g.in_draw()?0:-search(1,-1e6,1e6,0);g.undo();return s;};
+function best(){
+  let top=null,a=-1e6;
+  for(const m of order(g.moves({verbose:true}))){
+    g.move(m);const s=g.in_draw()?0:-search(1,-1e6,-a,0);g.undo();
+    if(s>a){a=s;top=m;}
+  }
+  return{m:top,s:a};
+}
+// material the side to move can win by capturing on one square
+function swap(sq){
+  const c=g.moves({verbose:true}).filter(m=>m.to===sq&&m.captured).sort((a,b)=>V[a.piece]-V[b.piece])[0];
+  if(!c)return 0;
+  g.move(c);const v=Math.max(0,V[c.captured]-swap(sq));g.undo();return v;
+}
+function offered(){
+  let max=0;
+  for(const m of g.moves({verbose:true}).filter(m=>m.captured&&m.captured!=='p')){
+    g.move(m);max=Math.max(max,V[m.captured]-swap(m.to));g.undo();
+  }
+  return max;
+}
+function rate(move){
+  const n=g.moves().length,b=best(),s=score(move),loss=b.s-s;
+  g.move(move);
+  // common standard: a piece or exchange sacrifice, best or close to it, sound, and not just piling on a won game
+  const sac=!g.in_checkmate()&&offered()-(V[move.captured]||0)>=150;
+  g.undo();
+  if(n===1)return['Forced','It was your only legal move.'];
+  if(sac&&loss<=50&&s>=-50&&(b.s<600||s>90000))return['Brilliant !!','You offered material and the position still holds up. A real sacrifice.'];
+  if(s>90000)return['Great','That wins the game.'];
+  const alt=' The engine liked '+b.m.san+'.';
+  if(loss<=15)return['Best','Exactly what the engine would play.'];
+  if(loss<=60)return['Good','A solid move.'];
+  if(loss<=150)return['Inaccuracy ?!',alt];
+  if(loss<=300)return['Mistake ?',alt];
+  return['Blunder ??',alt];
+}
+function say(t,br){$('v').textContent=t;$('v').className=br?'br':'';}
+function history_(){$('h').innerHTML=g.history().map((s,i)=>'<li>'+s+' '+(tags[i]||'')+'</li>').join('');}
+let card=0;
+function draw(){
+  if(ended&&ended===g.fen()){document.querySelectorAll('#b i.q').forEach(x=>x.remove());badge();history_();return;}
+  clearTimeout(card);$('end').hidden=true;
+  const last=g.history({verbose:true}).pop(),to=sel?g.moves({square:sel,verbose:true}).map(m=>m.to):[];
+  const B=$('b');
+  if(B.children.length<64)for(let n=0;n<64;n++){
+    const e=document.createElement('button'),q='abcdefgh'[n%8]+(8-(n>>3));
+    if(n%8===0)e.dataset.r=8-(n>>3);
+    if(n>55)e.dataset.f=q[0];
+    e.onclick=()=>tap(q,g.get(q));
+    B.appendChild(e);
+  }
+  g.board().flat().forEach((p,n)=>{
+    const e=B.children[n],x=n%8,y=n>>3,sq='abcdefgh'[x]+(8-y),key=p?p.color+p.type:'-';
+    e.getAnimations({subtree:true}).forEach(a=>a.cancel());
+    e.style.zIndex='';
+    e.className=[(x+y)%2?'d':'',sq===sel?'sel':'',to.includes(sq)?'to':'',to.includes(sq)&&p?'cap':'',last&&(last.from===sq||last.to===sq)?'last':''].join(' ');
+    if(e.dataset.p!==key){e.dataset.p=key;e.innerHTML=p?'<span class="'+(p.color==='w'?'w':'k')+'">'+G[p.type]+'</span>':'';}
+    else while(e.children.length>(p?1:0))e.lastChild.remove();
+    if(p&&e.firstChild)e.firstChild.style.filter='';
+    e.setAttribute('aria-label',sq+(p?' '+(p.color==='w'?'white ':'black ')+p.type:''));
+  });
+  document.body.dataset.turn=g.turn();
+  slide();
+  badge();
+  finale();
+  history_();
+}
+const ending=()=>g.in_checkmate()?' Checkmate.':g.in_draw()?' Draw.':'';
+let job=0,W=null;const waiting=new Map();
+function run(d){
+  const live=g;g=new Chess(d.f);d.h.forEach(x=>g.move(x));
+  const out=d.san?rate(g.moves({verbose:true}).find(x=>x.san===d.san)):best().m.san;
+  g=live;return out;
+}
+const local=id=>setTimeout(()=>{const j=waiting.get(id);if(j){waiting.delete(id);j.cb(run(j.d));}},0);
+try{
+  const src=document.getElementById('lib').textContent+";let g;const V="+JSON.stringify(V)+",order="+order+",rank="+rank+",score="+score+";"+[evalPos,search,best,swap,offered,rate,run].join(';')+";onmessage=e=>postMessage([e.data.id,run(e.data.d)]);";
+  W=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+  W.onmessage=e=>{const j=waiting.get(e.data[0]);if(j){waiting.delete(e.data[0]);j.cb(e.data[1]);}};
+  W.onerror=()=>{W=null;[...waiting.keys()].forEach(local);};
+}catch(e){W=null;}
+function ask(d,cb){d.f=start;const id=++job;waiting.set(id,{d,cb});W?W.postMessage({id,d}):local(id);}
+const isBook=(h,san)=>!start&&BOOK.some(l=>(l+' ').startsWith(h.concat(san).join(' ')+' '));
+const NAMES=[["e4", "King’s Pawn Opening"], ["d4", "Queen’s Pawn Opening"], ["c4", "English Opening"], ["Nf3", "Réti Opening"], ["e4 e5", "King’s Pawn Game"], ["e4 e5 Nf3", "King’s Knight Opening"], ["e4 e5 Nf3 Nc6 Bb5", "Ruy Lopez"], ["e4 e5 Nf3 Nc6 Bc4", "Italian Game"], ["e4 e5 Nf3 Nc6 Bc4 Bc5", "Giuoco Piano"], ["e4 e5 Nf3 Nc6 Bc4 Nf6", "Two Knights Defense"], ["e4 e5 Nf3 Nc6 d4", "Scotch Game"], ["e4 e5 Nf3 Nf6", "Petrov’s Defense"], ["e4 e5 Nc3", "Vienna Game"], ["e4 e5 f4", "King’s Gambit"], ["e4 c5", "Sicilian Defense"], ["e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6", "Sicilian Najdorf"], ["e4 c5 Nc3", "Closed Sicilian"], ["e4 e6", "French Defense"], ["e4 c6", "Caro-Kann Defense"], ["e4 d5", "Scandinavian Defense"], ["e4 d6", "Pirc Defense"], ["d4 d5", "Queen’s Pawn Game"], ["d4 d5 c4", "Queen’s Gambit"], ["d4 d5 c4 e6", "Queen’s Gambit Declined"], ["d4 d5 c4 c6", "Slav Defense"], ["d4 d5 c4 dxc4", "Queen’s Gambit Accepted"], ["d4 d5 Bf4", "London System"], ["d4 Nf6", "Indian Defense"], ["d4 Nf6 c4 g6", "King’s Indian Defense"], ["d4 Nf6 c4 e6 Nc3 Bb4", "Nimzo-Indian Defense"], ["d4 Nf6 c4 e6 Nf3 b6", "Queen’s Indian Defense"], ["Nf3 d5 g3", "King’s Indian Attack"]];
+const opening=(h,san)=>{const l=h.concat(san).join(' ')+' ',n=NAMES.filter(x=>l.startsWith(x[0]+' ')).pop();return n?n[1]+'.':'A known opening move.';};
+function verdict(i,m,[t,why]){
+  tags[i]=SIGN[t.split(' ')[0]];
+  const br=t.startsWith('Brilliant'),two=br&&(tags[i-2]==='!!'||tags[i-2]==='!!!!');
+  if(two)tags[i]='!!!!';
+  say((two?'Back to back brilliant !!!!':t)+' '+m.san+'. '+why.trim()+ending(),br);
+  if(two)$('v').classList.add('gold');
+  if(mode==='coach')$('v').textContent+=' '+tip();
+}
+function tap(sq,p,promo){
+  $('pr').hidden=true;
+  if(edit){if(brush==='x')g.remove(sq);else g.put({color:brush[0],type:brush[1]},sq);draw();return;}
+  if(busy)return;
+  const m=sel&&g.moves({square:sel,verbose:true}).find(x=>x.to===sq&&(!x.promotion||x.promotion===(promo||'q')));
+  if(m&&m.promotion&&!promo){
+    $('pr').innerHTML='Promote to:';
+    ['q','r','b','n'].forEach(t=>{
+      const e=document.createElement('button');e.className=g.turn();e.innerHTML=G[t];
+      e.setAttribute('aria-label',{q:'Queen',r:'Rook',b:'Bishop',n:'Knight'}[t]);
+      e.onclick=()=>tap(sq,p,t);$('pr').appendChild(e);
+    });
+    $('pr').hidden=false;return;
+  }
+  if(!m){sel=p&&p.color===g.turn()?sq:null;draw();return;}
+  const h=g.history(),i=h.length,id=gen,cpu=()=>$('c').checked&&g.turn()==='b'&&!g.game_over();
+  if(isBook(h,m.san)){
+    sel=null;g.move(m);verdict(i,m,['Book \ud83d\udcd6',opening(h,m.san)]);draw();
+    if(cpu())reply();return;
+  }
+  g.move(m);const sac=!g.in_checkmate()&&!(m.captured&&V[m.captured]>=V[m.piece])&&offered()-(V[m.captured]||0)>=150;g.undo();
+  if(!sac){
+    sel=null;g.move(m);say(ending().trim()||m.san);draw();
+    if(cpu())reply();
+    ask({h,san:m.san},r=>{if(id===gen&&g.history()[i]===m.san){verdict(i,m,r);draw();if(r[0].startsWith('Brilliant')&&g.history().length===i+1)slam(m);}});
+    return;
+  }
+  // possible sacrifice: hold the piece lifted until it is judged, so the animation can be the move itself
+  busy=true;
+  ask({h,san:m.san},r=>{
+    if(id!==gen)return;
+    const br=r[0].startsWith('Brilliant');
+    sel=null;g.move(m);verdict(i,m,r);
+    if(br&&anim)shown=i+1;
+    draw();
+    if(br)slam(m);
+    setTimeout(()=>{if(id!==gen)return;busy=false;if(cpu())reply();},br&&anim?2600:0);
+  });
+}
+function reply(){
+  busy=true;const id=gen;
+  ask({h:g.history()},san=>{
+    if(id!==gen)return;
+    if(Math.random()<(1600-elo)/1600*.85){const all=g.moves();san=all[Math.random()*all.length|0];}
+    g.move(san);busy=false;
+    if(g.game_over())say('Computer moved.'+ending());
+    draw();
+    if(mode==='coach'&&!g.game_over())say('I played '+san+'. '+tip());
+  });
+}
+function reset(){$('pr').hidden=true;gen++;busy=false;sel=null;}
+$('u').onclick=()=>{reset();g.undo();if($('c').checked&&g.turn()==='b')g.undo();tags.length=g.history().length;say('Move taken back.');draw();};
+$('pv').onclick=()=>{if(!anim){say('Turn brilliant animations on to preview them.');return;}const m=g.history({verbose:true}).pop();if(busy)return;if(!m){say('Make a move first, then preview.');return;}sel=null;draw();slam(m);};
+$('s').onclick=()=>{mute=!mute;$('s').textContent=mute?'Sound off':'Sound on';};
+$('again').onclick=()=>$('n').onclick();
+$('close').onclick=()=>$('end').hidden=true;
+$('pg').onclick=()=>{if(!anim){say('Turn brilliant animations on to preview them.');return;}const m=g.history({verbose:true}).pop();if(busy)return;if(!m){say('Make a move first, then preview.');return;}sel=null;draw();slam(m,true);};
+$('n').onclick=()=>{reset();g=new Chess();tags=[];say('White to move. Tap a piece, then a square.');draw();};
+$('c').onchange=()=>{if($('c').checked&&!busy&&g.turn()==='b'&&!g.game_over()){sel=null;reply();draw();}else if(!$('c').checked){reset();draw();}};
+// settings, remembered on this device
+const BOARDS={Slate:['#e8e6ef','#6d719c'],Walnut:['#ecd3a8','#94603a'],Ocean:['#dbeaf2','#3f7ea6'],Rose:['#f6e1e4','#b0627a'],Marble:['#eeeeec','#8b9094']};
+const glyph=c=>S0('<text x="20" y="33" text-anchor="middle" font-size="37">'+c+'\uFE0E</text>');
+const disc=c=>S0('<circle cx="20" cy="20" r="16"/><text class="lt" x="20" y="27" text-anchor="middle">'+c+'</text>');
+function S0(d){return '<svg viewBox="0 0 40 40" aria-hidden="true">'+d+'</svg>';}
+const bold={...G},SETS={Bold:bold,Classic:{},Letters:{},Royal:bold};
+for(const [k,c] of Object.entries({p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'})){SETS.Classic[k]=glyph(c);SETS.Letters[k]=disc(k.toUpperCase());}
+let anim=true,board='Slate',pieces='Bold';
+try{const v=JSON.parse(localStorage.getItem('bc')||'{}');anim=v.anim!==false;if(BOARDS[v.board])board=v.board;if(SETS[v.pieces])pieces=v.pieces;}catch(e){}
+function apply(){
+  $('b').style.setProperty('--sq1',BOARDS[board][0]);$('b').style.setProperty('--sq2',BOARDS[board][1]);
+  $('b').classList.toggle('royal',pieces==='Royal');
+  Object.assign(G,SETS[pieces]);
+  [...$('b').children].forEach(e=>{if(e.dataset.p&&e.dataset.p!=='-')e.firstChild.innerHTML=G[e.dataset.p[1]];});
+  const list=(id,names,on,pick,extra)=>{
+    $(id).innerHTML='';
+    names.forEach(n=>{
+      const e=document.createElement('button');
+      e.setAttribute('aria-pressed',n===on);
+      e.innerHTML=(extra?extra(n):'')+(n===on?'✓ ':'')+n;
+      e.onclick=()=>{pick(n);try{localStorage.setItem('bc',JSON.stringify({anim,board,pieces}));}catch(x){}apply();};
+      $(id).appendChild(e);
+    });
+  };
+  list('oa',['On','Off'],anim?'On':'Off',n=>anim=n==='On');
+  list('ob',Object.keys(BOARDS),board,n=>board=n,n=>'<s style="background:linear-gradient(90deg,'+BOARDS[n][0]+' 50%,'+BOARDS[n][1]+' 50%)"></s>');
+  list('op',Object.keys(SETS),pieces,n=>pieces=n);
+}
+$('n').onclick();
+apply();
+// modes, board editor, coach and review
+function tip(){
+  if(g.turn()!=='w'||g.game_over())return '';
+  if(g.in_check())return 'You are in check, so deal with that first.';
+  const f=g.fen().split(' ');f[1]='b';f[3]='-';
+  const live=g;g=new Chess(f.join(' '));
+  const hit=g.moves({verbose:true}).filter(m=>m.captured&&m.captured!=='p').find(m=>{g.move(m);const win=V[m.captured]-swap(m.to);g.undo();return win>=200;});
+  g=live;
+  const name={n:'knight',b:'bishop',r:'rook',q:'queen'};
+  return hit?'Careful, your '+name[hit.captured]+' on '+hit.to+' is in danger.':g.history().length<16?'Tip: develop your knights and bishops, fight for the center and castle early.':'Tip: look for checks, captures and threats before you move.';
+}
+function begin(fen){
+  reset();start=fen;edit=false;review=null;g=new Chess(fen);tags=[];ended='';shown=0;
+  $('c').checked=mode==='bot'||mode==='coach'||(mode==='custom'&&$('vs').checked);
+  $('menu').hidden=true;$('ed').hidden=true;$('nav').hidden=true;$('hint').hidden=mode!=='coach';
+  draw();
+  say(mode==='coach'?'I’m your coach. You play White. Start by taking space in the center, with e4 or d4.':(g.turn()==='w'?'White':'Black')+' to move.');
+  if($('c').checked&&g.turn()==='b'&&!g.game_over())reply();
+}
+function editor(){
+  reset();edit=true;review=null;start=undefined;g=new Chess();g.clear();tags=[];ended='';shown=0;
+  $('menu').hidden=true;$('ed').hidden=false;$('nav').hidden=true;$('hint').hidden=true;draw();
+  say('Pick a piece, then tap squares to place it. Each side needs one king.');
+}
+function palette(){
+  $('pal').innerHTML='';
+  ['wk','wq','wr','wb','wn','wp','bk','bq','br','bb','bn','bp','x'].forEach(k=>{
+    const e=document.createElement('button');e.setAttribute('aria-pressed',k===brush);
+    e.className=k[0];e.innerHTML=k==='x'?'Erase':G[k[1]];e.setAttribute('aria-label',k);
+    e.onclick=()=>{brush=k;palette();};$('pal').appendChild(e);
+  });
+}
+$('go').onclick=()=>{
+  const all=g.board().flat(),kings=c=>all.filter(p=>p&&p.type==='k'&&p.color===c).length;
+  if(kings('w')!==1||kings('b')!==1){say('Place exactly one king for each side.');return;}
+  if(g.board()[0].concat(g.board()[7]).some(p=>p&&p.type==='p')){say('Pawns can’t start on the first or last row.');return;}
+  const f=g.fen().split(' '),turn=$('blk').checked?'b':'w',has=(q,t,c)=>{const p=g.get(q);return p&&p.type===t&&p.color===c;};
+  let castle='';
+  [['K','e1','h1','w'],['Q','e1','a1','w'],['k','e8','h8','b'],['q','e8','a8','b']].forEach(([l,k,r,c])=>{if(has(k,'k',c)&&has(r,'r',c))castle+=l;});
+  const make=t=>[f[0],t,castle||'-','-',0,1].join(' ');
+  if(new Chess(make(turn==='w'?'b':'w')).in_check()){say('The side that isn’t moving can’t already be in check.');return;}
+  begin(make(turn));
+};
+$('std').onclick=()=>{g=new Chess();draw();};
+function show(i){
+  review.i=i;const h=review.h;g=new Chess(start);h.slice(0,i).forEach(x=>g.move(x));
+  ended='';shown=i-1<0?0:i-1;draw();
+  if(!i){const n=t=>tags.filter(x=>x===t).length;say('Let’s walk through it. Your rated moves: '+(n('!!')+n('!!!!'))+' brilliant, '+n('??')+' blunders, '+n('?')+' mistakes. Tap Next.');return;}
+  const id=gen,san=h[i-1],who=(g.turn()==='w'?'Black':'White')+' played '+san+'. ';
+  say(who+'Let me look…');
+  ask({h:h.slice(0,i-1),san},([t,why])=>{
+    if(id!==gen||!review||review.i!==i)return;
+    tags[i-1]=tags[i-1]==='!!!!'?'!!!!':SIGN[t.split(' ')[0]];
+    say(who+t+'. '+why.trim(),t.startsWith('Brilliant'));draw();
+  });
+}
+function openReview(){
+  if(review||edit)return;
+  if(!g.history().length){say('Play some moves first, then review them.');return;}
+  reset();review={full:g,h:g.history(),i:0};busy=true;$('end').hidden=true;$('nav').hidden=false;show(0);
+}
+function closeReview(){if(!review)return;g=review.full;review=null;gen++;busy=false;ended='';shown=g.history().length;$('nav').hidden=true;draw();say('Back to your game.'+ending());}
+$('rv').onclick=$('er').onclick=openReview;$('x').onclick=closeReview;
+$('bk').onclick=()=>show(Math.max(0,review.i-1));
+$('fw').onclick=()=>show(Math.min(review.h.length,review.i+1));
+$('hint').onclick=()=>{if(busy||review||g.game_over())return;const id=gen,n=g.history().length;say('Let me think…');ask({h:g.history()},san=>{if(id===gen&&g.history().length===n)say('I would consider '+san+'.');});};
+const undo=$('u').onclick,fresh=()=>mode==='custom'&&edit?editor():begin(start);
+$('u').onclick=()=>{if(!review&&!edit)undo();};
+$('n').onclick=fresh;$('again').onclick=fresh;
+$('mm').onclick=()=>{reset();review=null;$('end').hidden=true;$('menu').hidden=false;};
+$('elo').oninput=()=>{elo=+$('elo').value;$('el').textContent=elo;};
+document.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{
+  mode=e.dataset.m;if(mode==='coach')elo=600;else elo=+$('elo').value;
+  $('vs').checked=false;
+  if(mode==='custom'){editor();palette();}else begin();
+});
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>
