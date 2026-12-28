@@ -235,6 +235,34 @@ svg .l{fill:none;stroke-width:1.3}.w svg .l{stroke:#5d5b70}.k svg .l,.b svg .l{s
 .neon{fill:none;stroke-width:2.6}.w svg .neon{stroke:#7ff6ff;filter:drop-shadow(0 0 1.5px #00c8ff) drop-shadow(0 0 1px #003a55)}
 .k svg .neon,.b svg .neon{stroke:#ff5fc8;filter:drop-shadow(0 0 1.5px #ff1fa0) drop-shadow(0 0 1px #3a0026)}
 .pick .neon{stroke:#7ff6ff}
+/* opening screen */
+#splash{position:fixed;inset:0;z-index:80;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#1e4560,#0a111c 65%);color:#e8f4fb;text-align:center;cursor:pointer}
+#splash .floor{position:absolute;left:-50%;right:-50%;bottom:-10%;height:45%;background:repeating-conic-gradient(#ffffff12 0 25%,transparent 0 50%) 0/72px 72px;transform:perspective(320px) rotateX(55deg);-webkit-mask:linear-gradient(transparent,#000)}
+#splash i{position:absolute;font:normal 46px serif;color:#8fd3e822;animation:float 6s ease-in-out infinite}
+#splash .mid{position:relative;animation:rise .8s cubic-bezier(.2,.8,.2,1)}
+#splash em{display:inline-flex;width:84px;height:84px;align-items:center;justify-content:center;border-radius:50%;font:900 40px system-ui;background:linear-gradient(145deg,#25d3cf,#0b7f86);border:4px solid #fff;box-shadow:0 0 40px #25d3cf88;animation:float 3s ease-in-out infinite}
+#splash h1{margin:18px 0 6px;font:300 2.6rem/1.05 system-ui,sans-serif;letter-spacing:6px;text-transform:uppercase}#splash h1 b{font-weight:900;color:#8fd3e8}
+#splash p{margin:0 0 34px;color:#93a9bd}
+#splash button{padding:15px 46px;border:0;border-radius:40px;font:700 1.05rem system-ui;color:#fff;background:linear-gradient(120deg,#2f8aa3,#4a6fb5);box-shadow:0 10px 30px #0008;animation:breathe 1.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.05)}}
+/* in-game layout */
+main{padding-top:8px}main>h1,.row.old{display:none!important}
+#top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#mname{flex:1;text-align:center;font:800 .8rem system-ui;letter-spacing:2px;text-transform:uppercase;color:#8fb6cc}
+#top span{display:flex;gap:6px}
+#top button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:0;padding:0}
+#top button::before{font-size:19px}#mm::before{content:'☰'}#cz::before{content:'◐'}#st::before{content:'⚙︎'}
+.pl{margin:6px 0;padding:6px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);opacity:.6}
+body[data-turn=b] .pb,body[data-turn=w] .pw{border-color:#5fb3cc;box-shadow:0 0 0 1px #5fb3cc55}
+.pl::before{width:28px;height:28px}
+#b{box-shadow:0 14px 34px #000a,0 0 0 4px #1d2b3d}
+#coach{margin-top:4px}#coach #v{min-height:2.8em;border-width:1px;font-size:.95rem}
+#dock{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+#dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:6px 2px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(#1b2838,#141e2c);color:var(--ink);font:600 .72rem system-ui;transition:transform .12s,border-color .2s}
+#dock button[hidden]{display:none}#dock button:active{transform:scale(.94);border-color:#5fb3cc}
+#dock button::before{font-size:19px;line-height:1.1;color:#6fc3d8}
+#u::before{content:'↶'}#hint::before{content:'✦'}#gcb::before{content:'♔︎'}#fl::before{content:'⇅'}#rv::before{content:'⌕'}#n::before{content:'＋'}#dr::before{content:'½'}#rs::before{content:'⚑︎'}#np::before{content:'➜'}#rt::before{content:'↻'}
+#gcb[aria-pressed=true]{outline:0;border-color:#ffd23f}
 </style></head><body><main>
 <h1>Brilliant Chess</h1>
 <div class="pl pb">Black<time id="tb"></time></div>
@@ -2163,7 +2191,7 @@ function slam(m,force){
     dash:[{transform:T(1,0,1)},{transform:T(1.12,0,1.35),offset:.45,easing:'cubic-bezier(.8,0,1,.5)'},{transform:T(0,0,1.3),offset:.7},{transform:T(0,0,1)}],
     spin:[{transform:T(1,0,1,0),easing:'ease-in'},{transform:T(.5,.8,1.7,360),offset:.5,easing:'ease-out'},{transform:T(0,.3,1.4,720),offset:.85},{transform:T(0,0,1,720)}],
     drop:[{transform:T(1,0,1),easing:'ease-out'},{transform:T(.6,1.2,2),offset:.35},{transform:T(0,1.8,2.6),offset:.7,easing:'cubic-bezier(.7,0,1,1)'},{transform:T(0,0,1)}]
-  }[motion==='beam'?'lift':motion];
+  }[/^(beam|reveal|quake|simple|soft)$/.test(motion)?'lift':motion];
   dark.animate(motion==='reveal'||motion==='quake'?[{opacity:0},{opacity:.9,offset:.2},{opacity:.9}]:[{opacity:0},{opacity:.88,offset:.2},{opacity:.88,offset:.8},{opacity:0}],{duration:1150,fill:'both'});
   frames.forEach((f,i)=>{if(!f.easing)f.easing=i===frames.length-2?'cubic-bezier(.5,0,.75,.4)':'cubic-bezier(.45,0,.3,1)';});
   flyer.animate(frames,{duration:motion==='dash'?800:1050,fill:'both'}).onfinish=()=>{
@@ -3714,5 +3742,30 @@ const blast11=blast;blast=(B,cx,cy,hue,gold,motion)=>{
   });
   const apply8=apply;apply=()=>{apply8();$('b').dataset.finish=pieces;drawMinis();};
   apply();show(0);
+})();
+// ==== opening screen ====
+(()=>{
+  const s=el('div','splash');
+  s.innerHTML='<div class="floor"></div>'+['♞','♛','♜','♝','♚','♟'].map((p,i)=>'<i style="left:'+[8,78,16,70,44,88][i]+'%;top:'+[12,18,68,72,6,46][i]+'%;animation-delay:-'+i*1.3+'s">'+p+'\uFE0E</i>').join('')+
+    '<div class="mid"><em>!!</em><h1>Brilliant<br><b>Chess</b></h1><p>Find the move nobody sees.</p><button>Tap to play</button></div>';
+  document.body.appendChild(s);
+  s.onclick=()=>{
+    s.onclick=null;
+    const out=s.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.12)'}],{duration:520,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+    // the menu rises in, one section after another
+    [...$('menu').children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(28px) scale(.97)'},{opacity:1,transform:'none'}],{duration:480,delay:180+i*80,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
+    out.onfinish=()=>s.remove();setTimeout(()=>s.remove(),900);
+  };
+})();
+// ==== in-game layout: a top bar, the board, then one tidy dock ====
+(()=>{
+  const main=document.querySelector('main'),top=el('header','top'),name=el('strong','mname'),dock=el('div','dock');
+  const tools=el('span');tools.append($('cz'),$('st'));
+  top.append($('mm'),name,tools);main.prepend(top);
+  const row=$('u').parentElement;
+  ['u','hint','gcb','fl','rv','n','dr','rs','np','rt'].forEach(id=>dock.appendChild($(id)));
+  row.after(dock);row.classList.add('old');
+  const names={bot:'Vs Bot',coach:'Coached Game',friend:'Two Players',free:'Freeplay',custom:'Custom Board',puzzle:'Puzzles',endgame:'Endgame'};
+  const draw12=draw;draw=()=>{draw12();name.textContent=rush?'Puzzle Rush':lesson?'Lesson':review?'Review':names[mode]||'';};
 })();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>
