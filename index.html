@@ -2601,8 +2601,10 @@ ask=(d,cb)=>{
       return toSan(r.move);
     }
     const n=t.moves().length,mv=t.move(d.san),mate=t.in_checkmate(),drawn=t.in_draw(),after=t.fen();
-    const a=await go(before,600,20,2),s=mate?100000:drawn?0:-(await go(after,450,20)).score;
     const live=g;g=t;const sac=!mate&&offered()-(V[mv.captured]||0)>=150;g=live;
+    const a=await go(before,sac?1700:600,20,2),reply=mate||drawn?null:await go(after,sac?1700:450,20),s=mate?100000:drawn?0:-reply.score;
+    // accepted: the opponent's best answer is to take a piece, and the position still holds
+    const prize=reply&&t.get(reply.move.slice(2,4)),forced=!!(sac&&prize&&prize.color===mv.color&&prize.type!=='p');
     // Chess.com's published cutoffs, on "expected points" (1 = winning, 0 = losing)
     const ep=x=>Math.abs(x)>90000?(x>0?1:0):1/(1+Math.exp(-x/272));
     const mateNow=x=>x>90000;
@@ -2610,7 +2612,7 @@ ask=(d,cb)=>{
     const other=best?(a.second===null?null:ep(a.second)):ep(a.score);
     if(n===1)return['Forced','It was your only legal move.'];
     const club=(stat.rating||800)<1000; // Chess.com is more generous to newer players
-    if(sac&&loss<=(club?.05:.02)&&ep(s)>=(club?.4:.45)&&(other===null||other<(club?.95:.9)||(mateNow(s)&&!mateNow(a.score===s?a.second||0:a.score))))return['Brilliant !!','A sound piece sacrifice.'];
+    if(sac&&loss<=(forced?.07:.03)+(club?.02:0)&&ep(s)>=.4&&(other===null||other<(club?.95:.9)||(mateNow(s)&&!mateNow(a.score===s?a.second||0:a.score))))return['Brilliant !!',forced?'A sacrifice they are best off taking, and it pays you back.':'A sound piece sacrifice.'];
     if(loss>=.1&&other!==null&&ep(a.score)>=.7&&ep(s)>=.4)return['Miss ✖','You had a winning chance.'+alt];
     if(best&&!mv.captured&&other!==null&&ep(a.score)-other>=.15)return['Great','The only good move here.'];
     if(best||mate||loss<=.002)return['Best','The strongest move.'];
