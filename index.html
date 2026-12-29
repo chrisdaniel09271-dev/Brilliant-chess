@@ -263,7 +263,18 @@ body[data-turn=b] .pb,body[data-turn=w] .pw{border-color:#5fb3cc;box-shadow:0 0 
 #dock button::before{font-size:19px;line-height:1.1;color:#6fc3d8}
 #u::before{content:'↶'}#hint::before{content:'✦'}#gcb::before{content:'♔︎'}#fl::before{content:'⇅'}#rv::before{content:'⌕'}#n::before{content:'＋'}#dr::before{content:'½'}#rs::before{content:'⚑︎'}#np::before{content:'➜'}#rt::before{content:'↻'}
 #gcb[aria-pressed=true]{outline:0;border-color:#ffd23f}
-</style></head><body><main>
+/* opening page: picks up from the app icon, then builds itself */
+#splash{background:radial-gradient(circle at 50% 42%,#1f4a68,#0f1d2e 45%,#080f19)}
+#splash .mid{animation:none}
+#splash .medal{position:relative;width:112px;height:112px;margin:0 auto;animation:arrive .9s cubic-bezier(.2,.9,.25,1) both}
+#splash .medal em{position:absolute;inset:0;width:auto;height:auto;font-size:52px;animation:none;box-shadow:0 0 50px #25d3cf99,inset 0 8px 14px #fff5,inset 0 -10px 16px #0005}
+#splash .medal s{position:absolute;inset:0;border-radius:50%;border:2px solid #7ff0ec;animation:pulse 2.4s ease-out infinite}#splash .medal s+s{animation-delay:1.2s}
+#splash h1{margin-top:30px}#splash h1 span{display:inline-block;animation:letter .6s cubic-bezier(.2,.9,.3,1) both}
+#splash p{animation:rise .6s 1.15s both}#splash button{animation:rise .6s 1.35s both,breathe 1.8s 2s ease-in-out infinite}
+@keyframes arrive{from{transform:translateY(60px) scale(1.45)}}
+@keyframes pulse{from{transform:scale(1);opacity:.8}to{transform:scale(2.3);opacity:0}}
+@keyframes letter{from{opacity:0;transform:translateY(22px) rotateX(70deg)}}
+</style></head><body><div id="splash"><div class="floor"></div><i style="left:8%;top:12%;animation-delay:-0.0s">♞&#xFE0E;</i><i style="left:78%;top:18%;animation-delay:-1.3s">♛&#xFE0E;</i><i style="left:16%;top:68%;animation-delay:-2.6s">♜&#xFE0E;</i><i style="left:70%;top:72%;animation-delay:-3.9s">♝&#xFE0E;</i><i style="left:44%;top:6%;animation-delay:-5.2s">♚&#xFE0E;</i><i style="left:88%;top:46%;animation-delay:-6.5s">♟&#xFE0E;</i><div class="mid"><div class="medal"><s></s><s></s><em>!!</em></div><h1><span style="animation-delay:0.35s">B</span><span style="animation-delay:0.40s">r</span><span style="animation-delay:0.45s">i</span><span style="animation-delay:0.50s">l</span><span style="animation-delay:0.55s">l</span><span style="animation-delay:0.60s">i</span><span style="animation-delay:0.65s">a</span><span style="animation-delay:0.70s">n</span><span style="animation-delay:0.75s">t</span><br><b><span style="animation-delay:0.80s">C</span><span style="animation-delay:0.85s">h</span><span style="animation-delay:0.90s">e</span><span style="animation-delay:0.95s">s</span><span style="animation-delay:1.00s">s</span></b></h1><p>Find the move nobody sees.</p><button>Tap to play</button></div></div><main>
 <h1>Brilliant Chess</h1>
 <div class="pl pb">Black<time id="tb"></time></div>
 <div id="b"></div>
@@ -3745,10 +3756,7 @@ const blast11=blast;blast=(B,cx,cy,hue,gold,motion)=>{
 })();
 // ==== opening screen ====
 (()=>{
-  const s=el('div','splash');
-  s.innerHTML='<div class="floor"></div>'+['♞','♛','♜','♝','♚','♟'].map((p,i)=>'<i style="left:'+[8,78,16,70,44,88][i]+'%;top:'+[12,18,68,72,6,46][i]+'%;animation-delay:-'+i*1.3+'s">'+p+'\uFE0E</i>').join('')+
-    '<div class="mid"><em>!!</em><h1>Brilliant<br><b>Chess</b></h1><p>Find the move nobody sees.</p><button>Tap to play</button></div>';
-  document.body.appendChild(s);
+  const s=$('splash');if(!s)return;
   s.onclick=()=>{
     s.onclick=null;
     const out=s.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.12)'}],{duration:520,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
